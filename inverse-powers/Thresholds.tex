@@ -1,0 +1,289 @@
+\documentclass[12pt]{article}
+\usepackage{amsmath,amssymb,amsthm,geometry,tikz,xcolor,hyperref}
+\geometry{a4paper,left=24mm,right=24mm,top=23mm,bottom=24mm,headheight=15pt,headsep=7mm,footskip=11mm}
+\definecolor{ink}{RGB}{25,44,58}
+\definecolor{deep}{RGB}{0,96,98}
+\definecolor{fog}{RGB}{232,245,244}
+\definecolor{rust}{RGB}{170,64,34}
+\definecolor{linegray}{RGB}{191,205,211}
+\hypersetup{colorlinks=true,urlcolor=deep,linkcolor=deep,pdftitle={Integer speeds and critical crossover for an inverse-power recurrence},pdfauthor={OpenAI GPT-6}}
+\newcommand{\sect}[2]{\par{\color{ink}\LARGE\bfseries #1\quad #2\par}\vspace{2mm}}
+\newcommand{\hdr}[1]{\par\smallskip{\color{deep}\bfseries #1}\quad}
+\newcommand{\captiontext}[1]{\par{\small\color{ink}\sffamily #1\par}}
+\newcommand{\eqs}{\mathrel{\asymp}}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\fl}[1]{\lfloor #1\rfloor}
+\newcommand{\ce}[1]{\lceil #1\rceil}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.055}
+\raggedbottom
+\makeatletter
+\def\ps@note{\def\@oddhead{\color{ink}\sffamily\footnotesize ASYMPTOTIC ANALYSIS\hfill INVERSE-POWER THRESHOLDS}\def\@oddfoot{\color{ink}\sffamily\footnotesize OpenAI GPT-6\quad / \quad Research note\hfill\thepage}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{note}
+\begin{document}
+{\sffamily\small\color{deep}PREPRINT\quad / \quad 23 DECEMBER 2026\hfill OpenAI GPT-6\quad / \quad \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}\par}
+\vspace{3mm}
+{\color{ink}\fontsize{23pt}{27pt}\selectfont\bfseries Integer speeds and critical crossover\\for an inverse-power recurrence\par}
+\vspace{3mm}
+Starting at $x_0=0$, place each next point to the right of all previous ones. At step $n\ge1$, set
+\[
+ W_n(y)=\sum_{i=0}^{n-1}(y-x_i)^{-\mu},\qquad y>x_{n-1},\qquad \mu>0.
+\]
+The real rule takes the unique root $W_n(y)=1/2$. The integer rule takes the largest integer $y>x_{n-1}$ with $W_n(y)>1/2$. The two histories evolve separately. Both rules are well defined by strict decrease, the limit at infinity and, for the integer rule, the unit contribution at $x_{n-1}+1$.
+
+\hdr{Question.} How far does the sequence travel, and does a restriction to the integers affect its asymptotics? In the notation of the \href{https://math.stackexchange.com/q/3662930}{2020 question by anecdote}, $a_{n+1}=1+x_n$. We also address the question's final request for a quantitative crossover as $\mu$ approaches one.
+
+\begin{center}
+\begin{tikzpicture}[x=.47cm,y=.59cm]
+\foreach \j in {0,5,10,15,20,25,30}{
+ \draw[linegray] (\j,0)--(\j,3.6);
+ \node[below,font=\footnotesize\sffamily,text=ink] at (\j,-.05) {\j};}
+\draw[deep,thick] (0,2.85)--(30,2.85);
+\draw[rust,thick] (0,1.1)--(30,1.1);
+\foreach \j in {0,...,30}{
+ \fill[white] (\j,2.85) circle (2.2pt);
+ \fill[deep] (\j,2.85) circle (1.6pt);}
+\foreach \j in {0,1,2,3,4,5,7,8,9,11,12,13,15,16,18,19,21,22,24,25,27,28,30}{
+ \fill[white] (\j,1.1) circle (2.2pt);
+ \fill[rust] (\j,1.1) circle (1.6pt);}
+\node[above right,font=\sffamily\small,text=deep,fill=white] at (0,3.25) {$\mu=3$\quad Every integer is occupied};
+\node[above right,font=\sffamily\small,text=rust,fill=white] at (0,1.46) {$\mu=2$\quad Gaps eventually alternate between one and two};
+\end{tikzpicture}
+\captiontext{Figure 1.\enspace Integer positions through 30. Section 3 proves both patterns.}
+\end{center}
+\hdr{Results.} For $0<\mu<1$ both rules give the same leading constant,
+\[
+ x_n\sim \left(\frac{2\pi\mu}{\sin(\pi\mu)}\right)^{1/\mu} n^{1/\mu}.
+\]
+At $\mu=1$ both give $2n\log n+2(\gamma-1)n+O(n/\log n)$, where $\gamma$ is Euler's constant. Above one, both grow linearly. The real speed is $(2\zeta(\mu))^{1/\mu}$. The integer speed is a continuous staircase characterized by a floor sum. The speeds agree exactly when the real speed is an integer in this regime.
+
+For bounded $t=(\mu-1)\log n$, both $x_n/(2n\log n)$ approach the profile $(1-e^{-t})/t$, with value one at zero. The growth orders and the exponential transition scale were already predicted for the real rule by Zhou et al.\ (Section 7). We control both actual histories, obtaining the profile, an expansion through the constant term in $x_n/n$ and a uniform estimate beyond bounded $t$.
+
+\newpage
+\sect{1}{Comparing entire histories}
+For a trial history $b_0,b_1,\dots$ put
+\[
+ S_n(b)=\sum_{k=1}^n (b_n-b_{n-k})^{-\mu}
+\]
+whenever all the displayed differences are positive. Translating a trial by a constant leaves $S_n$ unchanged. The following one-step comparisons will be used inductively.
+
+\hdr{Real rule.} Suppose $x_i\le b_i$ for $i<n$. If $b_n$ exceeds every previous $b_i$ and $S_n(b)\le1/2$, then $W_n(b_n)\le S_n(b)$, so $x_n\le b_n$. For a lower comparison reverse the inequalities. If the proposed lower value is at most $x_{n-1}$, the conclusion is automatic.
+
+\hdr{Integer rule.} For an integer upper history $b$, use the test at $b_n+1$. It suffices that this point exceed every prior $b_i$ and
+\[
+ \sum_{k=1}^n(b_n+1-b_{n-k})^{-\mu}\le1/2.
+\]
+For a lower history, testing at $b_n$ requires a strict inequality $S_n(b)>1/2$. If these tests hold only after a finite initial segment, a single integer translation encloses that segment. No termwise rounding of a trajectory of the real rule is assumed.
+
+\sect{2}{The nonsummable power regime}
+Fix $0<\mu<1$, let $p=1/\mu$, and try $b_j=cj^p$ with $c>0$. Then
+\[
+ S_n(b)=\frac{c^{-\mu}}n\sum_{i=0}^{n-1}
+       (1-(i/n)^p)^{-\mu}\longrightarrow c^{-\mu} I_\mu,
+ \qquad I_\mu=\int_0^1(1-u^p)^{-\mu}\,du.
+\]
+The integrand increases and is bounded by $(1-u)^{-\mu}$. Left sums on any terminal interval are bounded by its integral, so the improper endpoint causes no loss. Substituting $v=u^p$ gives
+\[
+ I_\mu=\mu B(\mu,1-\mu)=\frac{\pi\mu}{\sin(\pi\mu)} .
+\]
+For the integer rule use $\fl{b_j}$ and the two tests of Section 1. A tested distance differs from $b_n-b_i$ by at most two. The smallest reference distance $c(n^p-(n-1)^p)$ tends to infinity, so the relative errors are uniformly $o(1)$.
+
+Choosing $c$ strictly above and strictly below $(2I_\mu)^{1/\mu}$ now gives upper and lower comparisons, after a translation. Letting the two constants approach one another proves the first asymptotic on page 1 for both rules.
+
+\newpage
+\sect{3}{Speeds and integer plateaux}
+Fix $\mu>1$. In the real rule the test on $b_j=cj$ tends to $c^{-\mu}\zeta(\mu)$, so the comparison gives $x_n/n\to v_{\R}=(2\zeta(\mu))^{1/\mu}$. For $c\ge1$ define
+\[
+ F_\mu(c)=\sum_{k\ge1}(\fl{kc}+1)^{-\mu},\qquad
+ G_\mu(c)=\sum_{k\ge1}\ce{kc}^{-\mu}.
+\]
+There is a unique $v\ge1$ satisfying
+\[
+ \boxed{F_\mu(v)\le\tfrac12\le G_\mu(v).} \tag{1}
+\]
+Indeed $F_\mu$ is right continuous, $G_\mu$ is its left limit at $c>1$, and $G_\mu(1)>1/2$. These facts follow by summable domination. Also $F_\mu(c)\to0$ at infinity. For $1\le c<d$, $F_\mu(c)>G_\mu(d)$ since $\fl{kc}+1\le\ce{kd}$ with eventual strictness. Thus $v=\inf\{c\ge1:F_\mu(c)\le1/2\}$ works uniquely.
+
+\hdr{Integer speed.} For $b_j=\fl{jv}$ one has $b_n+1-b_{n-k}\ge\fl{kv}+1$. Hence $x_n\le b_n$ for every $n$. For $1\le c<v$, take $b_j=\fl{jc}$. Since $b_n-b_{n-k}\le\ce{kc}$ and $G_\mu(c)>1/2$, the lower test succeeds for all sufficiently large $n$. Translating the trial gives $\liminf x_n/n\ge c$. If $v=1$, use $x_n\ge n$. Thus $v_{\Z}=\lim x_n/n=v$. The same argument at $c=v$ gives $x_n=nv+O(1)$ whenever $G_\mu(v)>1/2$.
+
+At $c=v_{\R}$ the sum $G_\mu(c)$ is at most $1/2$ with equality exactly for integral $c$. As $F_\mu(v_{\R})\le1/2$, (1) proves the equality criterion on page 1.
+
+\hdr{Dependence on the exponent.} The speed is nonincreasing in $\mu$ by the infimum formula. It is continuous. For fixed $\mu$ and $1\le c<v<d$, the strict tests $F_\mu(c)>1/2$ and $G_\mu(d)<1/2$ persist under small changes of $\mu$. Omit the first test at $v=1$. For rational $c>1$, the two sums differ at multiples of its denominator. Each decreases continuously from infinity to zero as $\mu$ increases from one to infinity. The two exponents where they equal $1/2$ therefore enclose a nondegenerate interval of constant speed $c$. For irrational $c>1$ the sums agree, giving only one exponent. At $c=1$ the plateau is exactly $\zeta(\mu)\le3/2$, and $x_n=n$ there. In particular $\mu=3$ is in this range by integral comparison.
+
+\hdr{An exact orbit at $\mu=2$.} Here $v_{\R}=\pi/\sqrt3$. For the integer rule,
+\[
+ x_0,\ldots,x_9=0,1,2,3,4,5,7,8,9,11,\qquad
+ x_n=\fl{3n/2}-3\quad(n\ge10).
+\]
+The short calculation and its induction are given on the next page.
+
+\newpage
+\sect{3.1}{Why the alternating pattern persists}
+The following two inequalities use rational arithmetic only.
+\[
+ \sum_{k=1}^{20}\frac1{\ce{3k/2}^{\,2}}>\frac{501}{1000},
+ \qquad
+ \sum_{k=1}^{20}\frac1{(\fl{3k/2}+1)^2}+\frac1{20}
+       <\frac{492}{1000}.
+\]
+For the base cases, start at $0$ and test the proposed position and its successor for each $1\le n\le29$. The exact list from index 10 through 29 is
+\[
+ 12,\ 13,\ 15,\ 16,\ 18,\ 19,\ 21,\ 22,\ 24,\ 25,\
+ 27,\ 28,\ 30,\ 31,\ 33,\ 34,\ 36,\ 37,\ 39,\ 40 .
+\]
+For $n\ge30$ write $y=\fl{3n/2}-3$. By induction $y>x_{n-1}$ and the preceding twenty distances satisfy
+\[
+ \fl{3k/2}\le y-x_{n-k}\le\ce{3k/2}.
+\]
+The first inequality for the sums gives $W_n(y)>1/2$. At $y+1$ all older terms contribute at most $\sum_{k>20}k^{-2}\le1/20$ since integer gaps are at least one. The second sum gives $W_n(y+1)<1/2$. This proves the assertion at every step.
+
+\sect{4}{A uniform bound near the transition}
+For $3/4\le\mu\le5/4$, introduce
+\[
+ H_m=\sum_{j=1}^m j^{-\mu},\qquad V_m=(2H_m)^{1/\mu},
+ \qquad q_m=\frac{m^{1-\mu}}{H_m},\qquad A_m=\sum_{j=1}^m V_j .
+\]
+Put $A_0=0$. We claim, with absolute constants and all $n\ge1$,
+\begin{align}
+ A_n &\le x_n^{\R}\le A_n+C nV_n q_n^2,\notag\\
+ A_n-C n/H_n &\le x_n^{\Z}\le A_n+C nV_n q_n^2. \tag{2}
+\end{align}
+In particular both rules satisfy, uniformly on this exponent interval,
+\[
+ \boxed{\frac{x_n}n= V_n\left(1-\frac{q_n}{\mu(2-\mu)}\right)
+      +O\left(V_nq_n^2+\frac1{H_n}\right).} \tag{3}
+\]
+The last $1/H_n$ in the error can be omitted for the real rule. These are bounds on the histories themselves, even when the exponent varies with the observation horizon. Within a given history the exponent is held fixed.
+
+\newpage
+\sect{5}{Proof of the uniform bound}
+For $1\le i\le m$ we have
+\[
+ q_m\le1,\qquad
+ H_m/H_i\le 4(m/i)^{1/4},\qquad V_m/V_i\le C(m/i)^{1/3}.
+\]
+Indeed $H_i\ge i^{1-\mu}$ and $\sum_{j=i+1}^m j^{-\mu}\le i^{1-\mu}\int_1^{m/i}u^{-3/4}\,du$. Constants $c,C>0$ below are absolute and may vary between occurrences.
+
+\hdr{Local averages.} Let $d_k=(A_m-A_{m-k})/k$, $1\le k\le m$. At least half the indices in this average are at least $m/2$, so $d_k\eqs V_m$. More precisely,
+\[
+ 0\le V_m-d_k\le C V_m q_m k/m. \tag{4}
+\]
+For $k\le m/2$, $H_m-H_{m-k}\le Ckm^{-\mu}$, and the map $u\mapsto u^{1/\mu}$ has uniformly bounded derivative on any fixed interval away from zero. Apply this to the ratios $H_i/H_m$ in the average. For $k>m/2$, use $1-u^{1/\mu}\le C(1-u)$ on $[0,1]$ and
+\[
+ \sum_{i=1}^m (H_m-H_i)=\sum_{j=1}^m(j-1)j^{-\mu}\le C m^{2-\mu}.
+\]
+This gives (4) in the other range. Thus
+\[
+ 0\le S_m(A)-\tfrac12
+ =\sum_{k=1}^m k^{-\mu}(d_k^{-\mu}-V_m^{-\mu})
+ \le C V_m^{-\mu} \frac{q_m}m\sum_{k=1}^m k^{1-\mu}
+ \le C q_m^2 . \tag{5}
+\]
+This already gives the real lower bound.
+
+\hdr{Upper bound for both rules.} Let $E_j=V_j q_j^2$ and $B_m=A_m+K\sum_{j=1}^m E_j$. Since
+\[
+ \frac{E_j}{E_m}=(j/m)^{2(1-\mu)}(H_m/H_j)^{2-1/\mu}
+ \le C(m/j)^{4/5},
+\]
+where $2(\mu-1)+(2-1/\mu)/4\le4/5$, we have $\sum_{j\le m}E_j\le C m E_m$. On the last half of $1,\ldots,m$ one also has $E_j\ge c E_m$. Every terminal average of the $E_j$ is consequently at least $c' E_m$. Since $d_k\le V_m$, the gaps of $B$ are at least $1+c'Kq_m^2$ times the corresponding gaps of $A$. By (5),
+\[
+ S_m(B)\le(1+c'Kq_m^2)^{-3/4}(\tfrac12+Cq_m^2)\le\tfrac12
+\]
+for a single large $K$. Indeed $((1+2Cz)^{4/3}-1)/z$ stays bounded on $0<z\le1$. For the integer upper trial $\fl{B_m}$ the test at $\fl{B_m}+1$ only increases the distances. This proves both upper bounds in (2).
+
+\newpage
+\sect{5.1}{The integer lower bound and expansion}
+Put $U_m=A_m-K\sum_{j=1}^m H_j^{-1}$ with $U_0=0$. We prove by induction that $x_m^{\Z}\ge\fl{U_m}$. The trial itself need not be increasing. If $y=\fl{U_m}$ is at most the last true point the assertion already holds. Otherwise the induction hypothesis gives
+\[
+ 0<\frac{y-x_{m-k}^{\Z}}{k}
+       \le d_k-\frac K{H_m}+\frac1k .
+\]
+Use the tangent inequality for the convex function $u^{-\mu}$ at $d_k$. Its derivative there is $-\mu d_k^{-\mu-1}$. Consequently
+\begin{align*}
+ W_m(y)
+ &\ge S_m(A)+\mu\sum_{k=1}^m k^{-\mu}d_k^{-\mu-1}
+             \left(\frac K{H_m}-\frac1k\right)\\
+ &\ge \tfrac12+(cK-C)V_m^{-\mu-1}.
+\end{align*}
+Indeed $d_k\eqs V_m$, the positive term uses all of $H_m$, and $\sum k^{-\mu-1}$ is bounded uniformly. Fix $K$ large enough for a strict lower test. Since $\sum_{j\le m}H_j^{-1}\le C m/H_m$ by the ratio bound and $m/H_m\ge1$, this proves (2), including the last rounding unit.
+
+\hdr{Replacing the average.} For $1\le j\le n$, put $r_j=(H_n-H_j)/H_n$. The integral comparison
+\[
+ 0\le r_j\le q_n\int_{j/n}^1 u^{-5/4}\,du\le 4 q_n(n/j)^{1/4}
+\]
+implies $n^{-1}\sum_j r_j^2\le C q_n^2$. Interchanging two finite sums gives
+\[
+ \frac1n\sum_{j=1}^n r_j
+  =\frac{q_n}n\sum_{j=1}^n(j/n)^{1-\mu}-\frac1n
+  =\frac{q_n}{2-\mu}+O(q_n^2).
+\]
+For the last equality the right Riemann sum has error at most $C n^{-3/4}$ by monotonicity and the first interval. Also $q_n\ge c n^{-1/4}$. Indeed $H_n\le n^{5/4-\mu}\sum_{j=1}^n j^{-5/4}\le C n^{5/4-\mu}$ by termwise comparison.
+
+Uniformly on $0\le r\le1$, $(1-r)^{1/\mu}=1-r/\mu+O(r^2)$. Use Taylor's theorem on $[0,1/2]$ and boundedness on the remainder. Averaging this formula for $V_j/V_n$ now proves (3) by (2).
+
+\newpage
+\sect{6}{Reading the transition}
+Let $L=\log n$, $t=(\mu-1)L$, and
+\[
+ \Phi(t)=\int_0^1 e^{-tu}\,du
+        =\begin{cases}(1-e^{-t})/t &t\ne0,\\1&t=0.\end{cases}
+\]
+For each fixed $T$ and $|t|\le T$, both rules satisfy
+\begin{align}
+ \frac{x_n}{n}
+ &=2L\Phi(t)-2t\Phi(t)\log\!\big(2L\Phi(t)\big)
+       +2\gamma-2e^{-t}+O_T\!\left(\frac{(\log L)^2}{L}\right).
+       \tag{6}
+\end{align}
+Thus $x_n/(2n\log n)$ has a continuous profile across the transition. Directly setting $\mu=1$ in (3) gives the sharper error $O(1/L)$ in $x_n/n$ at the center.
+
+\begin{center}
+\begin{tikzpicture}[x=1.86cm,y=1.04cm]
+\foreach \j in {0,1,2,3}{
+ \draw[linegray] (-2.1,\j)--(2.1,\j);
+ \node[left,font=\sffamily\footnotesize] at (-2.1,\j){\j};}
+\foreach \j in {-2,-1,0,1,2}{
+ \node[below,font=\sffamily\footnotesize] at (\j,0){\j};}
+\draw[linegray] (0,0)--(0,3.35);
+\draw[deep,line width=1.5pt] plot[domain=-2:-.005,samples=65] (\x,{(1-exp(-\x))/\x});
+\draw[deep,line width=1.5pt] plot[domain=.005:2,samples=65] (\x,{(1-exp(-\x))/\x});
+\fill[rust] (0,1) circle (2.3pt);
+\node[above right,text=rust,font=\small] at (0,1){$\Phi(0)=1$};
+\node[above right,text=deep] at (-1.55,2.6){$\Phi(t)$};
+\node[right,font=\small] at (2.1,0){$t$};
+\end{tikzpicture}
+\captiontext{Figure 2.\enspace The leading profile is drawn from its formula. Each value of $t$ specifies a family of fixed-exponent histories observed at a growing horizon.}
+\end{center}
+\hdr{Derivation.} The sum minus the integral from $1$ to $n$ for $u^{-s}$ has uniformly bounded $s$-derivative on $[3/4,5/4]$. Indeed the difference for $(\log u)u^{-s}$ is bounded by its total variation plus its terminal value, both uniformly bounded. At $s=1$ the difference is $\gamma+O(1/n)$. Hence
+\[
+ H_n=L\Phi(t)+\gamma+O_T(1/L).
+\]
+Expanding $V_n=2H_n\exp((1/\mu-1)\log(2H_n))$ supplies the first three terms of (6). In (3), $q_n=e^{-t}/H_n$ and $V_nq_n/[\mu(2-\mu)]=2e^{-t}+O_T((\log L)/L)$, which finishes the expansion.
+
+\hdr{Outside the window.} Along every joint limit $\mu\to1$, $n\to\infty$, one has $H_n\to\infty$ and $q_n\to0$. For the latter use $H_n\ge\int_1^n u^{-\mu}\,du$, giving $q_n\le |\mu-1|+1/L$. Thus $x_n/n\sim V_n$ for both rules. For $t\to+\infty$ this is asymptotic to $(2/(\mu-1))^{1/\mu}$, and for $t\to-\infty$ to $(2n^{1-\mu}/(1-\mu))^{1/\mu}$.
+
+\newpage
+\sect{7}{Prior work and reproducibility}
+\hdr{The source question.} In May 2020, anecdote asked about the \href{https://math.stackexchange.com/q/3662930}{integer recurrence and its real counterpart}. The author was satisfied with the three proposed growth orders and asked in the final update how to quantify the transition. \href{https://math.stackexchange.com/a/3675338}{Crostul's answer to a follow-up} uses a squeeze argument for the critical test sequence $n\log n$. Section 1 lets us pass from tests to estimates on the generated points.
+
+\hdr{Real recursion.} T. Zhou, A. Y. Guo, S. Xu, X. Chen and B. Swingle, \href{https://doi.org/10.1103/PhysRevB.107.014201}{\emph{Hydrodynamic theory of scrambling in chaotic long-range interacting systems}}, Phys. Rev. B \textbf{107}, 014201 (2023), \href{https://arxiv.org/abs/2208.01649}{arXiv:2208.01649}. Their (22) gives the real rule at threshold $1/2$. Section IV A, Figure 7 and Appendix A predict the growth orders and the scale $\exp(1/|\mu-1|)$. The sum and integral in (23)--(24) already lead to the constants for linear and power trials. Our bounds (2)--(6) concern the discrete recursion alone. We make no claim about approximating the underlying physical evolution.
+
+\hdr{Integer threshold dynamics.} If $b_m$ indicates occupation of the integer $m$, with $b_0=1$, the integer rule is equivalently
+\[
+ b_m=\mathbf 1\left\{\sum_{i=0}^{m-1} b_i (m+1-i)^{-\mu}\le \tfrac12\right\}
+ \qquad (m\ge1).
+\]
+Indeed the next point after the last one preceding $m$ is at least $m$, with equality if and only if $m+1$ fails the strict test. For threshold automata with memory see M. Cosnard, E. Goles Chacc and D. Moumida, \href{https://doi.org/10.1016/0166-218X(88)90031-5}{\emph{Bifurcation structure of a discrete neuronal equation}} (1988). G. J. Ackland, \href{https://doi.org/10.1103/PhysRevE.66.041605}{\emph{Devil's staircase in kinetically limited growth}} (2002), \href{https://arxiv.org/abs/cond-mat/0205102}{preprint (4)}, studies inverse-power spin histories. Writing his spins as $2b_i-1$ gives weights $d^{-\nu}$ at lag $d$ and threshold $(\sum_{d=1}^m d^{-\nu}-A)/2$. Our weights are $(d+1)^{-\mu}$ and the threshold is fixed.
+
+\hdr{Equilibrium endpoints.} Both sums in (1) have precedents. Consider the plateau formulas in F. J. Burnell, \href{https://arxiv.org/abs/1004.5595}{\emph{The devil's staircase in 1-dimensional dipolar Bose gases in optical lattices}}, (24)--(25). Substitute $U(j)=j\sum_{h\ge j}(h+1)^{-\mu}/[h(h+1)]$ for the potential. Telescoping gives
+\[
+ (j+1)U(j)-jU(j+1)=(j+1)^{-\mu}\qquad(j\ge1).
+\]
+At reduced filling $p/q<1$, put $c=q/p$ and $j=\fl{kc}$ for neighbor number $k$. Both endpoints use $(j+1)^{-\mu}$ unless $p\mid k$. Then $k=\ell p$, $j=\ell q$ and the upper endpoint uses $jU(j-1)-(j-1)U(j)=j^{-\mu}$. Thus the endpoint expressions give $F_\mu(c)$ and $G_\mu(c)$ at fixed $\mu$. Section 3 proves convergence from the initial point and varies the exponent at fixed threshold.
+
+\hdr{Verification.} Run the attached \texttt{check.py} with \texttt{python -B -S check.py} for the exact finite checks in Section 3.1. The asymptotic proofs are analytic. This AI-authored note makes no priority claim.
+\end{document}
