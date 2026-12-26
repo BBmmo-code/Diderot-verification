@@ -1,0 +1,136 @@
+Python 3.14.5 win32
+
+$ javac -version
+javac 21.0.10
+
+$ javac -encoding UTF-8 -d classes Replay.java audit8Rank.java audit8.java
+
+
+$ java -Xmx2200m -XX:ActiveProcessorCount=2 -cp classes Replay
+m grafts specified ordinary total
+32 0 0 0 9612024
+33 22 1759 3162713 12776518
+34 30 1798 4032898 16811244
+35 62 1872 5099436 21912614
+36 59 1190 6398649 28312512
+37 91 1364 7969243 36283210
+38 100 1786 9857699 46142795
+39 0 1115 12117201 58261111
+40 19 1590 14803573 73066293
+41 0 1309 17984245 91051847
+42 0 1659 21730885 112784391
+43 4 1528 26126130 138912053
+44 1 1518 31259999 170173571
+45 0 1697 37232865 207408133
+46 2 1771 44156090 251565996
+
+$ java -Xmx1600m -XX:ActiveProcessorCount=2 -cp classes audit8Rank
+Replay.id OK for 260932815 masks
+
+$ java -Xmx3000m -XX:ActiveProcessorCount=2 -cp classes audit8
+32 0 0 0 9612024
+33 22 1759 3162713 12776518
+34 30 1798 4032898 16811244
+35 62 1872 5099436 21912614
+36 59 1190 6398649 28312512
+37 91 1364 7969243 36283210
+38 100 1786 9857699 46142795
+39 0 1115 12117201 58261111
+40 19 1590 14803573 73066293
+41 0 1309 17984245 91051847
+42 0 1659 21730885 112784391
+43 4 1528 26126130 138912053
+44 1 1518 31259999 170173571
+45 0 1697 37232865 207408133
+46 2 1771 44156090 251565996
+k=0 masks=1 blocked=0
+k=1 masks=46 blocked=0
+k=2 masks=1035 blocked=1
+k=3 masks=15180 blocked=46
+k=4 masks=163185 blocked=1035
+k=5 masks=1370754 blocked=15180
+k=6 masks=9366819 blocked=163185
+k=7 masks=53524680 blocked=1370754
+k=8 masks=260932815 blocked=9366819
+
+$ python -B value_plus.py 32 24
+M(32,24) = 7152346
+
+$ python -B value_plus.py 47 39
+M(47,39) = 251565996
+
+$ python -B value_plus.py 47 38
+m=46 k=37 d=9. No short case here.
+Use Theorem 4, equations (4)-(8), or the companion matrix algorithm.
+Upper bound: 1048191570
+The large integer expression was not evaluated.
+
+$ python -B fixed_check.py
+G0..G4, 8 boxes, 361 gcd pairs, 129 weights (full expression Y=0..4): OK
+m=1 k=1 max=1 witnesses=1 OK
+m=2 k=1 max=2 witnesses=3 OK
+m=2 k=2 max=1 witnesses=2 OK
+m=3 k=1 max=2 witnesses=6 OK
+m=3 k=2 max=3 witnesses=27 OK
+m=3 k=3 max=1 witnesses=6 OK
+k=0 for m=0..3: OK
+M(7,5)=14: certificate, encoded exponent and rebuild OK
+
+$ python -B referee_ball.py
+d=100 D0=24129126268928 D1=24129394704512 rho=7.67386154621e-05 tail1=0.0483152403291 tail2=5.03742156518e-310
+d=65 cost^2=0.854981867733 first=0.0481448098593 step^2=0.044773611631 base^2=0.173626237387
+d=8 m=30..47 shapes=2055 OK
+d=9 m=46..63 shapes=6917 OK
+d=10 m=62..95 shapes=23713 OK
+m=1 k=1 both powers=1 OK
+m=2 k=1 both powers=2 OK
+m=2 k=2 both powers=1 OK
+m=3 k=1 both powers=2 OK
+m=3 k=2 both powers=3 OK
+m=4 k=1 both powers=2 OK
+
+$ python -B bound45_check.py
+d=100 small=0.0483152403291 large=5.03742156518e-310
+d=65 cost^2=0.854981867733 first=0.0481448098593 step^2=0.044773611631 base^2=0.173626237387
+d=43 D0=430080 old=979362 split=483234 unique40=455842 A/8=524288
+  Q9=0.157780732328 step=0.0881671905518 geometric=0.173036910597 Catalan=0.0897963770997
+  eta=0.00176334381104 base=0.00481332240088 large=5.54420698548e-101
+d=44 D0=439040 old=988325 split=486437 unique40=464805 A/8=524288
+  Q9=0.867074494486 step=0.0923156738281 geometric=0.955259961514 Catalan=0.493425585356
+  eta=0.00184631347656 base=0.00539965555072 large=4.19613145998e-101
+d=45 D0=448000 old=997288 split=489640 unique40=473768 A/8=1048576
+  Q9=0.00925088648942 step=0.0482797622681 geometric=0.00972017418844 Catalan=0.00525989670596
+  eta=0.000965595245361 base=0.00151044616814 large=2.87141452556e-128
+d=46 D0=456960 old=1006251 split=492843 unique40=482731 A/8=1048576
+  Q9=0.0502425100384 step=0.0504493713379 geometric=0.0529118811802 Catalan=0.0285640730425
+  eta=0.00100898742676 base=0.0016859001189 large=6.80210179257e-129
+55 fixed suffix trees OK
+
+$ python -B eight_check.py
+m=30 leaves=4194304 distinct=4194304
+m=31 depth=7 forbidden=[0, 0, 1, 31, 465, 4495, 31465, 169911, 736379]
+m=31 leaves=8388608 distinct=7152346
+m=32 depth=7 forbidden=[0, 0, 1, 32, 496, 4960, 35960, 201376, 906276]
+m=32 leaves=16777216 distinct=9612024
+
+$ python -B lift_prefix.py
+32 changed=0 deficit=84 reachable=9612024
+33 changed=16 deficit=70 reachable=12776518
+34 changed=16 deficit=56 reachable=16811244
+35 changed=16 deficit=46 reachable=21912614
+36 changed=16 deficit=36 reachable=28312512
+37 changed=16 deficit=26 reachable=36283210
+38 changed=16 deficit=16 reachable=46142795
+39 changed=8 deficit=14 reachable=58261111
+40 changed=8 deficit=12 reachable=73066293
+41 changed=8 deficit=10 reachable=91051847
+42 changed=8 deficit=8 reachable=112784391
+43 changed=8 deficit=6 reachable=138912053
+44 changed=8 deficit=4 reachable=170173571
+45 changed=8 deficit=2 reachable=207408133
+46 changed=8 deficit=0 reachable=251565996
+
+$ python -B audit8_bounds.py
+63 409522176 298111104 0.02890760547585018 0.26407958753407 0.5365426540374756
+64 421478400 298541184 0.1494949804288871 0.28125 0.5625
+65 433606656 702042240 0.8549818677332608 0.04477361163098795 0.04814480985925453 0.17362623738748084

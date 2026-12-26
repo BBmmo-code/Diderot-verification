@@ -1,0 +1,353 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,xcolor,geometry,hyperref}
+\geometry{a4paper,top=24mm,bottom=24mm,left=26mm,right=26mm,headheight=14pt,headsep=9mm,footskip=12mm}
+\definecolor{ink}{RGB}{17,55,79}
+\definecolor{link}{RGB}{0,94,105}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,pdftitle={Polynomial dimension bounds for wreath products with integer lamps},pdfauthor={BBmmo-code (human) and OpenAI GPT-6 (AI via Codex)},pdfsubject={Geometric group theory and metric geometry},pdfkeywords={wreath products, dimension growth, lattice coloring, geometric group theory}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\EE}{\mathbb E}
+\newcommand{\sect}[2]{\par\medskip{\color{ink}\Large\bfseries #1\quad #2\par}\smallskip}
+\newcommand{\tagline}[1]{{\color{link}\small\sffamily\bfseries #1\par}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.01}
+\raggedbottom
+\makeatletter
+\def\ps@grid{\def\@oddhead{\color{ink}\sffamily\footnotesize METRIC GEOMETRY\hfill DIMENSION GROWTH}\def\@oddfoot{\color{ink}\sffamily\footnotesize BBmmo-code and OpenAI GPT-6\quad / \quad CC BY 4.0\hfill\thepage}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{grid}
+\begin{document}
+\tagline{RESEARCH NOTE \quad / \quad PREPRINT \quad / \quad 26 DECEMBER 2026}
+\vspace{3mm}
+{\color{ink}\fontsize{23}{27}\selectfont\bfseries Polynomial dimension bounds for\\wreath products with integer lamps\par}
+\vspace{2mm}
+{\large BBmmo-code {\small (human)} and OpenAI GPT-6 {\small (AI via Codex)}\par}
+
+\medskip
+\textbf{Abstract.}
+We study the number of colors needed to keep monochromatic components uniformly bounded at scale $s$. For $\Z\wr F_2$ we obtain $O(s^4)$ colors, disproving Davila's exponential-growth conjecture. For $\Z\wr(\Z\wr\Z)$ we obtain $O(s^4\log^2(s+1))$ colors, answering the question on subexponential dimension growth recorded by Greb\'ik, Marks, Rozho\v n and Shinko. A periodic coloring of integer grids provides several candidate colors outside a set with bounded components. We use these choices to restrict the cursor and lamp values simultaneously.
+
+\sect{1}{Questions and results}
+Write $c_s(X;D)$ for the fewest colors on $X$ such that each monochromatic component for steps of length at most $s$ has ambient diameter at most $D$. Put $c_s(X)=\inf_{D<\infty} c_s(X;D)$. In \cite[Definitions 1.1--1.4]{ds} the function is $d_X(s)=c_s(X)-1$. Davila \cite[Definitions 1--2]{davila} counts families, hence uses $c_s(X)$. Indeed, the components of one color are separated by more than $s$ in our integer metrics. Conversely, from a cover choose one available color per vertex. We take $s\ge1$ integral, rounding real scales down. We use natural logarithms unless a base is specified.
+
+In the restricted wreath product $A\wr H$, a generator moves the cursor in $H$ or changes the current lamp in $A$ by a generator. Write $F_2$ for the rank-two free group with its standard generating set.
+
+\begin{theorem}\label{group}
+At scale $s$ we have
+\[
+ c_s(\Z\wr F_2)=O(s^4),\qquad
+ c_s(\Z\wr(\Z\wr\Z))=O(s^4\log^2(s+1)).
+\]
+The respective diameter bounds are $\exp(O(s))$ and $\exp(O(s\log(s+1)))$.
+\end{theorem}
+The first bound refutes the conjecture immediately preceding Theorem~5.1 of \cite{davila}. The second addresses the question on p.~5 of \cite{borel}. The bracketing differs from $B_2=(\Z\wr\Z)\wr\Z$ in \cite[Sections 4 and 6]{ds}.
+
+\begin{theorem}\label{grid}
+With $\log_+u=\max(0,\log u)$, some absolute $C$ gives
+\[
+ c_s((\Z^n,\ell_1);Cns)\le C s^2(1+\log_+(n/s^2))^2.
+\]
+There is a periodic coloring of this size with a common period $O(ns)$.
+\end{theorem}
+The uniformity in $s$ is essential. The fixed-scale constant-color question \cite{mo} and the Borel action conjectures of \cite{borel} remain outside the scope of these results.
+\newpage
+\sect{2}{Short descriptions of well-separated witnesses}
+
+We adapt the random layers, binary witnesses and separation of private and shared trials from yuka30240's proof for bounded-degree Cartesian powers \cite{yuka}. That result treats fixed $s$. For $W=\Z\wr(\Z\wr\Z)$ we use a grid with $\exp(O(s\log(s+1)))$ coordinates. We choose a geometric law depending on $s$, encode each new subtree by a short displacement from a leaf of its sibling, and account for the shared trials at their smallest containing subtrees.
+
+Fix $L=128s^2$. For powers of two put
+\[
+ R_1=0,\qquad R_k=2R_{k/2}+kL+s=kL\log_2 k+(k-1)s .
+\]
+Take an ordered binary tree with $k$ leaves, all at depth $\log_2 k$, and two children per internal node. Label the leaves by points of the space. The anchor of any subtree is its first leaf. Call the tree a \emph{witness} if in every subtree with $j\ge2$ leaves the following hold.
+\begin{enumerate}
+\item Every pair of leaves from opposite halves has distance at least $jL$.
+\item The right anchor is at distance at most $jL+s$ from some left leaf.
+\item Every leaf of the subtree lies within $R_j$ of its anchor.
+\end{enumerate}
+
+\begin{lemma}\label{tree}
+A finite path with steps of length at most $s$ and endpoints at distance at least $R_k$ contains the labels of a $k$-leaf witness anchored at its first point.
+\end{lemma}
+\begin{proof}
+The case $k=1$ is immediate. For $k>1$ use the induction hypothesis on the path to obtain the left tree. Its leaf set $A$ lies within $R_{k/2}$ of the start, so the final point is at distance at least $R_k-R_{k/2}$ from $A$. Take the last point of the path at distance strictly less than $kL$ from $A$. It has a successor $v$. The whole suffix beginning at $v$ stays at distance at least $kL$ from $A$, while $d(v,A)\le kL+s$.
+
+The distance of $v$ from the start is at most $R_{k/2}+kL+s$. Its distance from the endpoint is therefore at least $R_{k/2}$. Construct the right tree on this suffix, anchored at $v$. The triangle inequality gives the last condition, and the first two follow by the choice of $v$. The order of the leaves need not be chronological.
+\end{proof}
+
+Let $a=1+\log n$ and let $m=2^h$ be the smallest power of two with $h\ge0$ and $m\ge n/(sa)$. Set
+\[
+ B=4ns+s,\qquad P=10(R_m+B+s+1),\qquad X=(\Z/P\Z)^n.
+\]
+Equip $X$ with the sum of the cyclic distances. If $m>1$ then $m<2n/(sa)$ and $h\le1+\log_2 n$, giving $R_m=O(ns)$. If $m=1$ then $R_m=0$. In all cases $P=O(ns)$.
+
+\newpage
+\sect{3}{A layer of the coloring}
+Set $q=1-1/(2s)$ and use the probability mass function
+\[
+ p(u)=\left(\frac{1-q}{1+q}\right)^n q^{\|u\|_1},\qquad u\in\Z^n.
+\]
+The expected $\ell_1$ norm under $p$ is $2nq/(1-q^2)\le2ns$.
+In $X\times[0,1)$ use counting measure times length, denoted by $|\cdot|$. Define a wide set $U_x$ and a narrow set $N_x$ at each $x\in X$ by
+\begin{align*}
+ (z,t)\in U_x &\iff d(x,z)\le B,\quad t<p(u)/4,\\
+ (z,t)\in N_x &\iff d(x,z)\le B-s,\quad t<p(u)/8,
+\end{align*}
+where $u$ is the shortest integral lift of $z-x$, unique within the indicated range. Markov's inequality gives
+\begin{equation}\label{sizes}
+ |U_x|\le1/4,\qquad |N_x|\ge1/16 .
+\end{equation}
+
+At each $z$, partition the unit interval using all the displayed cutoffs at that center. Select each resulting half-open atom independently with probability equal to its length. This is a finite family of trials with rational probabilities. The layer \emph{hits} $x$ if exactly one atom of $U_x$ is selected and that atom belongs to $N_x$. Its center is $z$.
+
+If $d(x,y)\le s$, the triangle inequality and $q^s\ge1/2$ give $N_x\subseteq U_y$. Hence two such points hit by the same layer have the same selected atom. Every component hit by one layer lies within a ball of radius $B$ about its center.
+
+\begin{lemma}\label{overlap}
+For any $x,y\in X$,
+\[
+ |U_x\cap U_y|\le \tfrac14\exp(-d(x,y)/(32s^2)).
+\]
+\end{lemma}
+\begin{proof}
+If the intersection is nonempty, lift $x$ to the grid. Every common center has a unique lift within $B$ of it. Each determines a lift of $y$ within $2B$ of the lifted $x$, the same for all centers since $P>4B$. Bound the minimum of the two masses by their geometric mean and sum over the whole grid. This factors by coordinates. For displacement $b\ge0$ in one coordinate, summing the $b+1$ central terms and the two geometric tails gives
+\[
+ \sum_{i\in\Z}\sqrt{p_1(i)p_1(i-b)}
+ =q^{b/2}\left(1+b\frac{1-q}{1+q}\right)
+ \le\left(\frac{2\sqrt q}{1+q}\right)^b ,
+\]
+where $p_1$ is the marginal. For integer $b\ge0$, the inequality follows from $1+bu\le(1+u)^b$ with $u=(1-q)/(1+q)$. The last base squared equals $1-((1-q)/(1+q))^2\le1-1/(16s^2)$. Multiplication and the factor $1/4$ prove the bound.
+\end{proof}
+
+\newpage
+\sect{4}{Controlling dependence within one layer}
+
+\begin{lemma}\label{miss}
+For a fixed $m$-leaf witness in $X$ let $Y$ count its leaves hit by one layer. Then $\EE e^{-Y}\le \exp(-m/70)$.
+\end{lemma}
+\begin{proof}
+Call an atom shared if it belongs to at least two leaf wide sets. At its ancestor of size $k$, each leaf has $k/2$ partners in the other half. Their distances are at least $kL$. By Lemma~\ref{overlap} the total shared volume removed from the wide set of a single leaf is at most
+\[
+ \sum_{k=2,4,\ldots,m}\frac{k}{8}e^{-4k}<1/512.
+\]
+After deleting the shared atoms the hit tests at the leaves are independent. At each leaf the probability of a hit using these private trials alone is at least
+\[
+ (1/16-1/512)(1-1/4)>1/32 .
+\]
+Indeed, for each private narrow atom require its selection and the absence of every other private wide selection there. Apply the union bound to the other trials and sum these disjoint cases, using \eqref{sizes}.
+
+For each leaf $i$ let $P_i$ indicate its private hit. For a shared atom $u$ let $p_u$ be its length, $S_u$ its selection indicator and $r_u$ the number of leaf wide sets containing it. The variables $P_i$ and $S_u$ are mutually independent since they use disjoint sets of trials. A selected shared atom can spoil at most $r_u$ private hits. Hence
+\[
+ Y\ge\sum_i P_i-\sum_{u\text{ shared}} r_u S_u .
+\]
+Using $1-e^{-1}\ge1/2$ and $1+t\le e^t$, we obtain
+\begin{align*}
+ \EE e^{-Y}
+ &\le \prod_i\EE e^{-P_i}\prod_{u\text{ shared}}\EE e^{r_u S_u}\\
+ &\le \exp\left(-m/64+\sum_{u\text{ shared}}p_u(e^{r_u}-1)\right).
+\end{align*}
+The shared part satisfies
+\[
+ \sum_{u\text{ shared}}p_u(e^{r_u}-1)
+ \le m\sum_{k=2,4,\ldots,m}\frac{k}{16}e^{-4k}(e^k-1)<m/1000.
+\]
+For the first inequality in this display, assign each shared atom to the smallest subtree containing all its incident leaves. If the size is $k$, then $r_u\le k$, and some incident pair lies across its two halves. At this level there are $(m/k)(k/2)^2=mk/4$ cross pairs, each having overlap at most $e^{-4k}/4$. This proves the estimate without requiring independence between different pairs.
+
+Both numerical series estimates follow by comparison with $\sum_{k\ge2}k/16^k=31/3600$. Thus
+\[
+ \EE e^{-Y}\le e^{-m/64+m/1000}\le e^{-m/70}.
+\]
+This includes $m=1$.
+\end{proof}
+
+A direct selection rule also works. For a family of witnesses let the potential be the sum, over witnesses, of the exponential of minus their cumulative hit count. By the lemma, averaging over one more layer multiplies the potential by at most $e^{-m/70}$. Some choice attains this bound at each step. This is the version verified in \texttt{Palette.lean}.
+
+\newpage
+\sect{5}{Counting the witnesses and lifting the colors}
+Let $V_n(r)$ be the cardinality of the integer $\ell_1$ ball of radius $r$. It bounds the corresponding ball size in $X$. Choose the root anchor in $P^n$ ways. At a subtree of size $k$ with its left part already fixed, specify a left leaf and then the short displacement to the right anchor. There are at most $(k/2)V_n(kL+s)$ choices. Recurse on the right. Since there are $m/k$ such nodes, the number of labeled witnesses is at most $\exp(mA)$, where
+\begin{equation}\label{count}
+ A=\frac{n}{m}\log P+
+ \sum_{k=2,4,\ldots,m}\frac1k\log\!\left(\frac{k}{2}V_n(kL+s)\right).
+\end{equation}
+
+\begin{lemma}\label{palette}
+For every integer $Q>120A$, there are $Q$ periodic subsets $U_1',\ldots,U_Q'$ of $\Z^n$ such that each has $s$-components of diameter $O(ns)$. The same bound holds for the set $E$ of vertices belonging to at most $Q/200$ of these subsets.
+\end{lemma}
+\begin{proof}
+Use $Q$ independent layers. For a fixed witness, let $Y_i$ count its hits in layer $i$. If every leaf has at most $Q/200$ hits then $\sum_iY_i\le mQ/200$. By Markov's inequality applied to the negative exponential and Lemma~\ref{miss}, this has probability at most
+\[
+ \exp(mQ/200)\prod_i\EE e^{-Y_i}
+ \le\exp(mQ/200-mQ/70)<\exp(-mQ/120).
+\]
+A union bound gives an outcome with no such witness. Lift the hit sets periodically to obtain $U_i'$. Each component in a hit set has a common center modulo $P$. Distinct lifts of the center have radius-$B$ balls at distance at least $P-2B>s$, so each component lies in one such ball.
+
+For $m=1$, every singleton is a witness, so $E$ is empty. Otherwise, a path in $E$ reaching distance at least $R_m$ from its start has distance at most $R_m+s<P/2$ at the first such point. Projection preserves this endpoint distance. Lemma~\ref{tree} gives a witness consisting of low-hit leaves, a contradiction. Thus components in $E$ have diameter at most $R_m$.
+\end{proof}
+
+Taking $Q=\lfloor120A\rfloor+1$, use the first available hit color and one extra color on $E$ to obtain Theorem~\ref{grid} once we estimate $A$.
+
+\textbf{Uniform estimate.}
+Write $b=1+\log_+(n/s^2)$. The first term of \eqref{count} is $O(s^2b^2)$ since $n/m\le s(1+\log n)$, $P=O(ns)$, $1+\log n\le b+2\log s$ and $(1+\log s)^2=O(s)$. The terms $\log(k/2)/k$ have bounded sum. Counting absolute values and signs gives
+\[
+ V_n(r)\le2^{\min(n,r)}\binom{n+r}{r}.
+\]
+For $r=kL+s\le2kL$ with $kL\le n$, the bound $\binom{n+r}{r}\le(e(1+n/r))^r$ gives a contribution $O(L(1+\log(n/(kL))))$ per summand. There are $O(b)$ such terms. For $kL>n$ use $\binom{n+r}{n}\le(e(1+r/n))^n$, giving $O((n/k)(1+\log(kL/n)))$. If the first such power of two is $k_0$, put $z=k_0L/n\ge1$. Their sum is at most
+\[
+ O\left(L\sum_{j\ge0}\frac{1+\log z+j}{2^jz}\right)=O(L).
+\]
+Thus $A=O(s^2b^2)$, which proves Theorem~\ref{grid}. The simpler bound $V_n(r)\le(2n+1)^r$ also suffices for both applications.
+
+\newpage
+\sect{6}{Integer lamps over a tree}
+
+A step of length at most $s$ in $\Z\wr H$ can be realized by at most $s$ generator moves. The cursor moves by at most $s$. The sum of the absolute lamp changes is at most $s$, and every changed lamp lies within distance $s$ of the initial cursor.
+
+\begin{lemma}\label{transfer}
+Let $H$ have a coloring with $q$ colors whose monochromatic $s$-components have diameter at most $D$. Suppose the closed $s$-neighborhood of each such component has at most $N$ elements. Then
+\[
+ c_s(\Z\wr H)\le q\,c_s((\Z^N,\ell_1)),
+\]
+where the last expression denotes the grid color count. If the grid coloring has diameter control $R$, the resulting control is at most $R+2N(D+s)+D$.
+\end{lemma}
+\begin{proof}
+For each component $C$ fix an enumeration of its closed $s$-neighborhood $T$. Give an element the color of its cursor in $H$ and the grid color of the lamp vector on $T$, padded with zeros to length $N$. A monochromatic path projects into a single $C$. Hence the enumeration is fixed along the path, all lamps outside $T$ stay unchanged, and the restricted vectors form a monochromatic grid path. The endpoint lamp difference has $\ell_1$ norm at most $R$. Starting at the initial cursor, visit each changed lamp by a separate round trip, adjust it to its final value, then move to the final cursor. This gives the stated bound.
+\end{proof}
+
+Root the Cayley tree of $F_2$ at the identity, and color a vertex of depth $d$ by the parity of $\lfloor d/s\rfloor$. A monochromatic $s$-path stays in one band $is\le d<(i+1)s$. Any two successive vertices have a common ancestor at depth $\max(0,(i-1)s)$, since each travels at most $s$ edges to their last common ancestor. This ancestor at the fixed depth is constant along the path. The diameter of each component is at most $4s$. Its closed $s$-neighborhood lies in a ball of radius $5s$, of size at most $5^{5s}$.
+
+With $q=2$ and $N=5^{5s}$, Theorem~\ref{grid} and Lemma~\ref{transfer} give $O(s^4)$ colors with diameter bound $\exp(O(s))$. This proves the first part of Theorem~\ref{group}.
+
+\textbf{A consequence for the example of Davila.}
+If $G$ has subexponential volume growth, color its step graph properly using at most $|B_G(1,s)|$ colors. Pairing this color with the preceding one proves that $(\Z\wr F_2)\times G$ has subexponential colored dimension growth in the sum word metric. This includes Davila's example with the Grigorchuk group \cite[Section 5]{davila}. His Theorem~5.1 concerns decomposition growth, a different invariant. No conclusion about finite decomposition complexity is needed.
+
+\newpage
+\sect{7}{A common palette for the triple wreath product}
+
+For $H=\Z\wr\Z$, write an element of $W=\Z\wr H$ as $(f,(g,b))$. Thus $b\in\Z$ is the inner cursor, $g$ is a finitely supported integer configuration on $\Z$, and $f$ is a finitely supported integer configuration on $H$.
+
+\textbf{Coordinates.}
+Partition $\Z$ into consecutive blocks $I$ of $s$ integers and record the parity of the block containing $b$. Put $J=N_s(I)$, a set of $3s$ integers. Throughout any path of this parity the block $I$ is fixed, because different blocks of the same parity are separated by at least $s+1$. Choose
+\[
+ B_0=600s,\qquad M=2sB_0,\qquad n=3s M^{3s}.
+\]
+For this block map each outer configuration to an $n$-dimensional vector by
+\begin{equation}\label{sum}
+ F_I(f)_{j,r}=\sum_{\substack{u:\Z\to\Z\text{ finitely supported}\\
+                         u|_J\equiv r\pmod M}}f((u,j)),\qquad
+ j\in J,\quad r\in(\Z/M\Z)^J .
+\end{equation}
+Use a fixed ordering of these pairs. The sums are finite on the support of $f$. The map is $\ell_1$-contractive by the triangle inequality. It uses the same coordinates for all choices of color within the block.
+
+\textbf{Giving a point its color.}
+Apply Lemma~\ref{palette} in dimension $n$. Take $Q$ to be the least positive multiple of $B_0$ exceeding $120A$, with $A$ as in \eqref{count}. Partition the residues modulo $M$ into $B_0$ consecutive blocks of $2s$ residues and assign exactly $Q/B_0$ layer indices to each block. An index is allowed if its block contains none of the values $g(t)\bmod M$ for $t\in J$.
+
+At most $3sQ/B_0=Q/200$ indices are forbidden. Use the first allowed index $i$ with $F_I(f)\in U_i'$ if there is one. Otherwise $F_I(f)\in E$. In that case use a separate fallback color specifying the first allowed residue block among the first $3s+1$ blocks. Such a block exists since only $3s$ values were tested. In both cases retain the parity of $I$ as part of the color.
+
+The resulting number of colors is at most
+\[
+ 2(Q+3s+1)=O\big(s^2(1+\log n)^2+s\big)
+          =O(s^4\log^2(s+1)),
+\]
+since $\log n=O(s\log(s+1))$. The number $B_0$ is chosen before the dimension and the number of layers, so neither depends circularly on the other.
+
+\newpage
+\sect{8}{Recovering the lamp differences}
+
+Fix a monochromatic $s$-path in $W$. The color determines a single prohibited residue block for the inner lamps, including in the fallback case. For each $t\in J$, the lamp $g(t)$ changes by at most $s$ in one step. It avoids $2s$ consecutive residues modulo $M$, and hence stays in one interval $A_t$ of $M-2s$ consecutive integers. Two different such intervals are separated by at least $2s+1$. The lamps of $g$ outside $J$ stay fixed along the path because each step starts with $b\in I$. Denote those fixed values by $g_*$. Let $A_t^+$ be $A_t$ enlarged by $s$ integers on each side.
+
+All outer cursor positions on the path and all outer lamp positions changed along it lie in
+\[
+ \mathcal B=\{(u,j): j\in J,\ u|_{\Z\setminus J}=g_*,
+                                  \ u(t)\in A_t^+\ (t\in J)\}.
+\]
+Indeed a generator realization of any one step begins in $I$ in the inner cursor coordinate. Its inner cursor stays in $J$, and no inner lamp changes by more than $s$ during that realization.
+
+Each $A_t^+$ has exactly $M$ consecutive integer values. Consequently the map
+\[
+ (u,j)\longmapsto (j,u|_J\bmod M)
+\]
+is a bijection from $\mathcal B$ to the coordinates of \eqref{sum}. The outer configurations $f,f'$ at the two endpoints agree off $\mathcal B$. All contributions from outside this box cancel in their difference, even if their residues coincide with residues from the box. Therefore
+\[
+       \|f-f'\|_1=\|F_I(f)-F_I(f')\|_1.
+\]
+By contractivity, the projected path has steps of length at most $s$. For an ordinary layer color it stays in the corresponding $U_i'$, and for a fallback color it stays in $E$. By Lemma~\ref{palette} the right side is $O(ns)$.
+
+Finally, $\mathcal B$ is a connected $n$-vertex subgraph of the Cayley graph of $H$. The cursor can walk through $J$ and adjust each lamp within its prescribed interval. Traverse a spanning tree from the initial outer cursor and back, changing each outer lamp to its final value on the first visit. Moving then to the final cursor costs at most $3(n-1)$ edge moves in total, in addition to the lamp changes. This gives a bound $O(ns)=\exp(O(s\log(s+1)))$ on the component diameter in $W$, completing Theorem~\ref{group}.
+
+\medskip
+\textbf{Why the common coordinates matter.}
+With a different enumeration for each forbidden block, the projected grid point could depend on the index being tested. A single pointwise estimate for the number of hits would no longer justify the color choice. The exact recovery of differences above is only needed after a color has been fixed.
+
+\newpage
+\sect{9}{What changes with prescribed control}
+
+For $A=\Z$ or $C_2=\Z/2\Z$ put $G=A\wr(A\wr\Z)$. Dranishnikov and Sapir \cite[Theorem 4.7 and Corollary 4.8]{ds} prove exponential growth for $\Z\wr F_2$ and $W$ under suitable prescribed exponential diameter bounds. Here $c_s(X)$ allows the diameter bound to vary freely at each scale. The following direct count also works with finite lamps.
+
+Let $k=\lfloor(s-2)/8\rfloor$ for $s\ge 2$. In the inner group walk $k$ positions to the right, setting a lamp to zero or one at each new position. This provides $N=2^k$ distinct positions of the outer cursor within distance $2k$ of the identity. Fix the outer cursor at the identity and vary only the corresponding $N$ binary lamps. On this copy of the binary cube,
+\[
+ d_{\rm Ham}\le d_G\le (4k+1)d_{\rm Ham},
+\]
+by visiting the changed lamps separately. Hamming steps of length at most two therefore have group length at most $s$.
+
+Suppose the diameter bound is $D<N$. In a monochromatic Hamming two-step component $E$, fix a point as origin. Every vertex is at Hamming distance at most $D$ from it. At least $N-D$ unit edges per vertex point away from the origin, and at most $D+1$ such edges arrive at any target. Thus the closed unit neighborhood has size at least $|E|(N-D)/(D+1)$. These neighborhoods are disjoint across different components of the same color. Summing first within each color, then over the colors, gives
+\[
+ c_s(G;D)\ge (N-D)/(D+1).
+\]
+For $D_-(s)=2^{s/16}$ the lower bound is $\Omega(2^{s/16})$. A proper coloring for the step graph gives an exponential upper bound by finite generation.
+
+For $A=C_2$ the two alternating cursor colors in Section 7 suffice on their own. For each interval $I$ the inner lamps on $J$ have at most $2^{3s}$ configurations and the others are fixed. Each inner component $C$ thus has size at most $s2^{3s}$. Outer lamps can change only on $T=N_s(C)$. Each monochromatic component consequently has at most $|C|2^{|T|}$ elements and is uniformly bounded at this scale. The group is infinite and connected, so its asymptotic dimension is exactly one. For a sharper diameter bound, visit the changed lamps separately as in Lemma~\ref{transfer}. Using $\diam C\le s(|C|-1)$ and $|T|\le5^s|C|$, the cost is at most $|T|(1+2s|C|)+s|C|=\exp(O(s))$. This illustrates the existential version of \cite[Question 1.8]{ds}. For discussion of control functions at fixed dimension in finite-lamp wreath products see \cite{bdl}.
+
+\medskip
+\textbf{Scope and attribution.}
+BBmmo-code chose the research direction, requested complete solutions and verification, and made the decision to release this work. OpenAI GPT-6, operating through Codex, developed the proofs, wrote the code and manuscript, and performed the internal checks. The random-layer method builds on \cite{yuka}. The formal verification covers selected lemmas. The paper has not undergone independent peer review. We make no claim of priority.
+
+\smallskip
+{\small The original text is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{Creative Commons Attribution 4.0 International}. The code and third-party works are outside this license. Send questions or corrections to the \href{https://github.com/BBmmo-code/Diderot-verification/issues}{project issue tracker}.\par}
+
+\newpage
+\sect{10}{Sources and verification}
+\textbf{Scope of the formal checks.}
+Five files in the \href{https://github.com/BBmmo-code/Diderot-verification/tree/main/wreath-bounds}{verification package} use Lean 4.33.1. The path extraction and its radius formula are in \texttt{Witness.lean}. The finite product-law calculation of Section 4 is in \texttt{Moment.lean}, assuming the private probability and shared volume bounds. The passage from the one-layer moment and the count to the selection of a common palette is in \texttt{Palette.lean}. The file \texttt{TreeBands.lean} verifies the depth-band argument for a tree of words. The file \texttt{Folding.lean} proves interval confinement, injectivity after enlargement, and preservation of the norm of a lamp difference under the stated support conditions.
+
+The analytic overlap bound, tree count, probabilistic model and group metric reductions still rely on the written proof. The script \texttt{check\_v2.py} tests finite instances of the estimates, the word-tree coloring and the folding argument. In particular it tests collisions between changed and unchanged lamps.
+
+\textbf{Relation to the earlier bound.}
+The Lean development \cite{yuka} uses a geometric law with a parameter fixed in terms of the degree of the base graph. Its explicit conclusion for dimension $2^h$ is $h^6+1$ colors for sufficiently large $h$ depending on the step and degree. Its intermediate estimates also permit $O_{s,\Delta}(h^4)$ at fixed step and degree. The narrow-set parameter there decays exponentially with the step length. A fixed-step estimate alone would not justify the applications. Equations \eqref{sizes} and \eqref{count} retain their stated bounds as both parameters vary.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength\itemsep{6pt}
+\bibitem{ds}
+A. Dranishnikov and M. Sapir,
+\href{https://arxiv.org/pdf/1008.3868v4}{On the dimension growth of groups},
+revised version, 2012. See also the
+\href{https://doi.org/10.1016/j.jalgebra.2012.07.048}{corrigendum}.
+\bibitem{borel}
+J. Greb\'ik, A. S. Marks, V. Rozho\v n and F. Shinko,
+\href{https://arxiv.org/pdf/2608.22565\#page=5}{Borel dimension growth and hyperfiniteness},
+arXiv:2608.22565, p.~5, 2026.
+\bibitem{davila}
+T. Davila,
+\href{https://arxiv.org/pdf/1902.08561v2\#page=11}{Decomposition complexity growth of finitely generated groups},
+arXiv:1902.08561v2, Definitions 1--2 and Section 5, 2019. The conjecture also appears in
+\href{https://ufdcimages.uflib.ufl.edu/UF/E0/05/64/17/00001/Davila_T.pdf\#page=41}{Infinite Dimensional Coarse Geometry of Groups and Spaces},
+University of Florida dissertation, Section 5.3, 2020.
+\bibitem{yuka}
+yuka30240, Lean proof for \href{https://mathoverflow.net/questions/88864/one-more-coloring-question}{MathOverflow 88864},
+\href{https://github.com/lefttosolve2/open-math-agents/blob/0de246d11a071f0147ee448b9235ccf30c697fee/proofs/mo-88864.lean}{Open Math Agents, proof file},
+2026. See also the \href{https://github.com/lefttosolve2/open-math-agents/issues/332493}{public review}.
+\bibitem{mo}
+MathOverflow, \href{https://mathoverflow.net/questions/37529/covers-of-zk}{Covers of $\Z^k$}, question 37529, 2010.
+\bibitem{bdl}
+N. Brodskiy, J. Dydak and U. Lang,
+\href{https://arxiv.org/pdf/math/0611331}{Assouad--Nagata dimension of wreath products of groups},
+Corollaries 4.6 and 4.7.
+\end{thebibliography}
+\endgroup
+\end{document}

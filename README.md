@@ -4,11 +4,14 @@ The manuscripts credit **BBmmo-code** for research direction and project coordin
 
 | Preprint | Manuscript | Supporting files |
 | --- | --- | --- |
-| A six-family cover of the integer 6-grid | [v2](six-cover/paper-v2.pdf) | [Lean](six-cover/) |
-| Discrete fixed points and bounded monochromatic paths on integer grids | [v2](grid-fixed-points/paper-v2.pdf) | [Finite checks](grid-fixed-points/) |
-| Integer speeds and critical crossover for an inverse-power recurrence | [v2](inverse-powers/paper-v2.pdf) | [Source and checks from v1](inverse-powers/) |
-| Optimal cuts of random signs and neighborly reorientations of alternating oriented matroids | [v2](optimal-cuts/paper-v2.pdf) | [Original preprint](https://projectdiderot.com/papers/488b7d47-390d-4d09-8f3f-d188033e679c) |
+| A six-family cover of the integer 6-grid | [Diderot v2](https://projectdiderot.com/papers/78d59be7-22ff-4a2b-a1ee-76f49a5a6bef) · [PDF](six-cover/paper-v2.pdf) | [Lean](six-cover/) |
+| Discrete fixed points and bounded monochromatic paths on integer grids | [Diderot v2](https://projectdiderot.com/papers/0f76fee5-71e1-482d-abed-ce05d4ef5815) · [PDF](grid-fixed-points/paper-v2.pdf) | [Finite checks](grid-fixed-points/) |
+| Integer speeds and critical crossover for an inverse-power recurrence | [Diderot v2](https://projectdiderot.com/papers/df4c1e98-7fee-4ec9-8df6-5d889ab286ed) · [PDF](inverse-powers/paper-v2.pdf) | [Source and checks from v1](inverse-powers/) |
+| Optimal cuts of random signs and neighborly reorientations of alternating oriented matroids | [Diderot v2](https://projectdiderot.com/papers/4a46c296-977b-4d61-acae-3316d30811be) · [PDF](optimal-cuts/paper-v2.pdf) | [Original preprint](https://projectdiderot.com/papers/488b7d47-390d-4d09-8f3f-d188033e679c) |
 | Nonexistence of a labeling of the eight-cell sum-product polyomino | [Diderot](https://projectdiderot.com/papers/579383cb-95bf-4dd5-a4b9-5cf6ff1f0856) | [Complete versioned proof package](https://github.com/BBmmo-code/friedman-1018-eight/releases/tag/v1.0.0) |
+| Distinct root-to-leaf label sets in perfect binary trees | [PDF](pathsets/PathSets.pdf) | [Exact recurrence, certificates and checks](pathsets/) |
+| Uniform asymptotics for a two-parameter nonlinear recurrence | [PDF](triangular-recurrence/TriangularRecurrence.pdf) | [Lean proofs for the zero boundary and numerical checks](triangular-recurrence/) |
+| Polynomial dimension bounds for wreath products with integer lamps | [PDF](wreath-bounds/WreathBounds.pdf) | [Selected lemmas in Lean and finite checks](wreath-bounds/) |
 
 Manuscripts carry [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Check the applicable notices for software and accompanying data. These are preprints. No claim of priority, external peer review or independent human verification is made. Please use [Issues](https://github.com/BBmmo-code/Diderot-verification/issues) to report a discrepancy.
 
@@ -34,7 +37,7 @@ The two declarations `SixCover.six_cover` and `SixCover.lemma37_false` report on
 
 [The exact arithmetic check](inverse-powers/check.py) verifies finite initial values and rational bounds used in the manuscript. Compare its output with [exact.txt](inverse-powers/exact.txt). [LaTeX source](inverse-powers/Thresholds.tex) accompanies the analytic arguments.
 
-## Python checks
+## Python checks for the grid and inverse-power papers
 
 Run these commands from the root of this collection with Python 3.10 or later and assertions enabled. No third-party Python packages are required.
 

@@ -1,0 +1,276 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,xcolor,geometry,hyperref}
+\geometry{a4paper,top=24mm,bottom=24mm,left=26mm,right=26mm,headheight=14pt,headsep=9mm,footskip=12mm}
+\definecolor{ink}{RGB}{17,55,79}
+\definecolor{link}{RGB}{0,94,105}
+\hypersetup{colorlinks=true,urlcolor=link,citecolor=link,linkcolor=link,pdftitle={Uniform asymptotics for a two-parameter nonlinear recurrence},pdfauthor={BBmmo-code (human) and OpenAI GPT-6 (AI via Codex)}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\R}{\mathbb R}
+\newcommand{\diam}{\operatorname{diam}}
+\newcommand{\fp}{\mathsf{FP}}
+\newcommand{\sect}[2]{\par\medskip{\color{ink}\Large\bfseries #1\quad #2\par}\smallskip}
+\newcommand{\tagline}[1]{{\color{link}\small\sffamily\bfseries #1\par}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1em}
+\linespread{1.01}
+\raggedbottom
+\makeatletter
+\def\ps@grid{\def\@oddhead{\color{ink}\sffamily\footnotesize ASYMPTOTIC ANALYSIS\hfill A TRIANGULAR RECURRENCE}\def\@oddfoot{\color{ink}\sffamily\footnotesize Preprint\quad / \quad BBmmo-code and OpenAI GPT-6\hfill\thepage}\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{grid}
+\begin{document}
+\tagline{RESEARCH NOTE \quad / \quad PREPRINT \quad / \quad 26 DECEMBER 2026}
+\vspace{3mm}
+{\color{ink}\fontsize{23}{27}\selectfont\bfseries Uniform asymptotics for a\\two-parameter nonlinear recurrence\par}
+\vspace{2mm}
+{\large BBmmo-code {\small (human)} and OpenAI GPT-6 {\small (AI via Codex)}\par}
+\medskip
+\textbf{Abstract.}
+A triangular recurrence posed in 2015 leaves column zero unspecified. With the zero boundary that recovers the original scalar problem, we prove the conjectured harmonic lower bound and fixed-column asymptotic. We derive a uniform expansion with a continuous correction profile. The largest relative error of the factorial approximation is asymptotic to $3\log^2 n/(16n)$ and occurs at $d=n^{1/4+o(1)}$. We also determine how the two conjectures depend on the missing boundary condition.
+
+\sect{1}{The question and the answer}
+The question \cite{question} gives $y_{d,d}=1$ and
+\[
+  (n+1)y_{n+1,d}=ny_{n,d}+(1+y_{n,d}-y_{n,d-1})^{-n},\qquad 1\le d\le n.
+\]
+It asks whether $ny_{n,d}>d(H_n-H_d)$, with $H_n=\sum_{j=1}^n 1/j$, and whether $ny_{n,d}\sim d\log n$ for fixed $d$. The first column requires a value in column zero. The linked recurrence \cite{first} corresponds to $y_{n,0}=0$, which we impose through Section 5. Section 6 treats other interpretations. All logarithms are natural.
+
+Write $x_{n,d}=ny_{n,d}$, $b_n=x_{n,1}$, $L=\log n$, $q=\log(n/d)$ and $F_{n,d}=dL-\log(d!)$. Use $F_{n,0}=0$. Put $g_n(t)=(1+t/n)^{-n}$ and $T_n(u,v)=u+g_n(u-v)$. Thus
+\[
+           x_{n+1,d}=T_n(x_{n,d},x_{n,d-1}),\qquad x_{d,d}=d.          \tag{1}
+\]
+\begin{theorem}\label{main}
+For all $1\le d\le n$,
+\[
+       d(H_n-H_d)\le F_{n,d}< x_{n,d}\le d b_n-\log(d!).
+\]
+For fixed $d$, $x_{n,d}=F_{n,d}+dL^3/(6n)+O_d((1+L)/n)$. Moreover
+\[
+ \max_{1\le d\le n}\left|\frac{x_{n,d}}{F_{n,d}}-1\right|
+             =\left(\frac{3}{16}+o(1)\right)\frac{\log^2 n}{n}
+              \qquad(n\to\infty).
+\]
+\end{theorem}
+Section 4 identifies a continuous function governing the next correction, uniformly from the first column to the diagonal. In particular $d/n\to\theta>0$ implies $y_{n,d}\to\theta(1-\log\theta)$, quite different from extrapolating the fixed-column formula to the diagonal.
+
+\newpage
+\sect{2}{Comparison of the entries and their differences}
+For $u\ge v$, $v+1\le T_n(u,v)\le u+1$ by convexity of $g_n$ and its tangent at zero. The rows of $x$ are therefore nondecreasing by induction, including the new diagonal. On $u\ge v$ the two partial derivatives of $T_n$ are nonnegative and sum to one, so coordinatewise comparison is valid there by integration along a segment.
+
+\textbf{Lower bound.}
+The difference $F_{n,d}-F_{n,d-1}=q$ is nonnegative. Since
+\[
+     g_n(q)\ge e^{-q}=d/n>d\log(1+1/n)=F_{n+1,d}-F_{n,d},
+\]
+$F$ is a strict lower comparison array. It starts below the diagonal by $\log(d!)\ge\int_1^d\log t\,dt$. Induction gives $x>F$ for positive columns. Also $F_{n,d}\ge d\log(n/d)\ge d(H_n-H_d)$ by integral comparison.
+
+\textbf{Column differences.}
+Put $r_{n,d}=x_{n,d}-x_{n,d-1}$. We claim that, for $n\ge2$,
+\[
+ \max\{0,\log((n-1)/d)\}\le r_{n,d}\le b_n-\log d.                    \tag{2}
+\]
+The upper bound also holds at $n=1$. For $2\le d\le n$,
+\[
+  r_{n+1,d}=r_{n,d}+g_n(r_{n,d})-g_n(r_{n,d-1}).
+\]
+This expression is increasing in each argument on the nonnegative quadrant. The function $e^t g_n(t)$ is nondecreasing for $t\ge0$, and $-g_n'(t)\le g_n(t)$ there. Thus for $1\le a\le n$,
+\[
+ \frac{d}{da}g_n(b_n-\log a)\le g_n(b_n-\log a)/a\le g_n(b_n).
+\]
+The difference over $[d-1,d]$ gives the desired upper induction step. At the new diagonal put $z=b_n-\log n\ge0$. We have
+\[
+ r_{n+1,n+1}=1-g_n(r_{n,n})\le1-e^{-z}
+       \le z+g_n(b_n)-\log(1+1/n).
+\]
+Indeed $g_n(b_n)\ge e^{-z}/n$ and $z-1+(1+1/n)e^{-z}$ has minimum $\log(1+1/n)$. Summing the upper bounds proves $x_{n,d}\le d b_n-\log(d!)$.
+
+The lower induction step requires a check only for $2\le d\le n-1$. For $t\ge0$ the minimum of $-e^tg'_n(t)$ is at $t=1$, and is $e(1+1/n)^{-n-1}\ge1-1/(2n)$. Apply the same derivative argument with $\log(n-1)$ in place of $b_n$ to get an increment at least $(1-1/(2n))/(n-1)\ge\log(n/(n-1))$. The estimates follow by integrating $(1-t)/(n+t)$ and $t/(n-1+t)$ over $[0,1]$, respectively bounding $(n+1)\log(1+1/n)-1$ above and $1-(n-1)\log(n/(n-1))$ below by $1/(2n)$. Column one follows from $b_n>\log n$, and the other edge cases use nonnegativity.
+
+\newpage
+\sect{3}{Linearizing the recurrence}
+Golbez established the scalar asymptotic in \cite{first} by comparing $b_n$ with $\log n$ and $1+\log n$. To see the upper bound directly, $g_1(1)=1/2<\log2$. For $n\ge2$ use $\log(1+t)\ge t-t^2/2$ at $t=(1+\log n)/n$ to get
+\[
+ g_n(1+\log n)\le \exp(-1+2/e)/n<4/(5n)\le2/(2n+1)\le\log(1+1/n).
+\]
+Here $(1+\log n)^2/(2n)\le2/e$ by differentiation. Taylor expansion now gives
+\[
+ e^{b_{n+1}}-e^{b_n}=e^{b_n}g_n(b_n)(1+O(g_n(b_n)))=1+O((1+L)^2/n).
+\]
+Summing and taking logarithms yields $b_n=L+O((1+L)^3/n)$. In the following estimates $\ell=1+L$, and all constants are uniform over positive columns.
+
+Let $E_{n,d}=x_{n,d}-F_{n,d}$, $V_{n,d}=n E_{n,d}/d$ for $d\ge1$. By (2),
+\[
+ \delta=E_{n,d}-E_{n,d-1}=O(\ell^3/n),\qquad V_{n,d}=O(\ell^3).
+\]
+Expanding $-n\log(1+(q+\delta)/n)$ and then exponentiating gives
+\[
+ g_n(q+\delta)=\frac dn\left(1-\delta+\frac{q^2}{2n}+O(\ell^6/n^2)\right).
+\]
+Subtract $d\log(1+1/n)$ in (1) and rescale. For $n\ge2$ and $1\le d\le n$ this gives
+\[
+ V_{n+1,d}=(1-p)V_{n,d}+p V_{n,d-1}+\frac{1+q^2}{2n}+O(\ell^6/n^2),
+ \qquad p=\frac{d-1}{n-1}.                                            \tag{3}
+\]
+Terms of zero weight are omitted. The exact weights before normalization have the common factor $1-1/n^2$, absorbed by the error term.
+
+Define $A_1=C_1=0$ and, for $d\ge2$,
+\[
+ A_d=\sum_{j=2}^d\frac{\log j}{j-1},\qquad
+ C_d=\sum_{j=2}^d\frac{(\log j)^2/2+A_j}{j-1},\qquad
+ W_d(L)=\frac{L^3}{6}+\left(\frac12-A_d\right)L+C_d .
+\]
+Use the same polynomial formula at $d=1$. Direct subtraction gives
+\[
+ W'_d(L)+(d-1)(W_d(L)-W_{d-1}(L))=\tfrac12(1+q^2).
+\]
+Thus $W_d(\log n)$ also satisfies (3), since $W'_d=O(\ell^2)$, $W''_d=L$ and $(d-1)(W_d-W_{d-1})=O(\ell^2)$. Subtracting leaves the averaging step with a summable error.
+
+\newpage
+\sect{4}{A uniform expansion and a continuous profile}
+\begin{theorem}\label{profile}
+There is a continuous function $P$ on $[0,1]$ such that, uniformly for $1\le d\le n$,
+\[
+   x_{n,d}=F_{n,d}+\frac dn\left(W_d(\log n)+P(d/n)+O(\ell^7/n)\right).
+\]
+\end{theorem}
+Put $e_{n,d}=V_{n,d}-W_d(\log n)$. For $m\ge3$, $1\le k\le m-1$, define the exact residual
+\[
+ \epsilon_{m,k}=e_{m,k}-\left(1-\frac{k-1}{m-2}\right)e_{m-1,k}
+                  -\frac{k-1}{m-2}e_{m-1,k-1}.
+\]
+By (3) its maximum magnitude at row $m$ is $O((1+\log m)^6/m^2)$. For $d<n$ we can read the averaging recursion backwards by sampling without replacement. Start with $d-1$ marked objects among $n-2$. When there are $m-2$ objects left, the probability to remove a marked object is the current marked count divided by $m-2$. Hence, with $J_m$ the marked count in a uniform sample of size $m-2$,
+\[
+  e_{n,d}=e_{2,1}+\sum_{m=3}^n\mathbb E\epsilon_{m,1+J_m}.
+\]
+The sum is empty at $n=2$. Replace the sample counts by binomials to define
+\[
+ P(t)=e_{2,1}+\sum_{m=3}^\infty\mathbb E\epsilon_{m,1+\operatorname{Bin}(m-2,t)} .
+\]
+Uniform absolute convergence of this series of polynomials proves continuity.
+
+\textbf{Sampling estimate.}
+For $n\ge3$ write $N=n-2$, $p=(d-1)/N$, $a=m-2$. For $a\le N/2$ and $0<p<1$, compare the laws $U,V$ of ordered indicators without and with replacement. After $i$ draws let $K_i$ be the number marked and $p_i=(Np-K_i)/(N-i)$. Expand the log likelihood ratio by conditional probabilities and use $\log u\le u-1$ on each Bernoulli term. Then
+\[
+ \sum U\log(U/V)
+ \le\sum_{i<a}\frac{\mathbb E_U(p_i-p)^2}{p(1-p)}
+ =\sum_{i<a}\frac{i}{(N-1)(N-i)}=O(a^2/N^2),
+\]
+since two distinct draws have covariance $-p(1-p)/(N-1)$. The left side dominates $\sum(\sqrt U-\sqrt V)^2$ by $-\log u\ge2(1-\sqrt u)$. Cauchy--Schwarz gives $\sum|U-V|=O(a/N)$. At $p=0,1$ there is no difference, and for $a>N/2$ the trivial bound suffices. Replacing $p$ by $d/n$ costs at most $a/N$ in mismatch probability by using common uniforms.
+
+Consequently for $d<n$ the total error, including the infinite tail, is bounded by a constant times
+\[
+        \frac1n\sum_{m=3}^n\frac{(1+\log m)^6}{m}
+           +\sum_{m>n}\frac{(1+\log m)^6}{m^2}=O(\ell^7/n).
+\]
+At $d=n-1$ one may use $P(1)$ directly, as all objects are marked. By (2), $r_{n,n}=O(\ell^3/n)$, and $F_{n,n}=F_{n,n-1}$. Thus $V_{n,n}-V_{n,n-1}=O(\ell^3/n)$, while the adjacent $W$ difference is $O(\ell^2/n)$. This also proves the diagonal case.\hfill$\square$
+
+\newpage
+\sect{5}{Sharp relative error and behavior near zero}
+Write $b=\log d$. There are constants $a_0,c_0$ with
+\[
+ A_d=b^2/2+a_0+O((1+b)/d),\qquad
+ C_d=b^3/3+a_0 b+c_0+O((1+b)^2/d).
+\]
+Indeed replacing $1/(j-1)$ by $1/j$ in the first sum costs a convergent series with tail $O((1+b)/d)$. Compare the resulting terms with the integral of $\log t/t$ on each $[j-1,j]$ using the derivative. In the second sum insert this estimate and repeat with $(\log^2t+a_0)/t$. In particular, uniformly,
+\[
+ V_{n,d}=\tfrac12L(1+q^2)-q^3/3+O(1+q).
+\]
+On the diagonal, Stirling's formula also gives $P(1)=\tfrac12\log(2\pi)-c_0$ by comparing $V_{n,n}$ and $W_n(L)$. Here the error $O(L(1+b)/d)$ is $O(1+q)$ since $L=b+q$. Also $F_{n,d}/d=q+O(1)$ and is bounded below by a positive multiple of $1+q$ for $n\ge2$. For $d\ge2$ use $\log(d!)\le d\log d-d+1+\log d$, and handle $d=1$ directly. With $t=q/L$ we obtain
+\[
+ \frac n{L^2}\left(\frac{x_{n,d}}{F_{n,d}}-1\right)
+       =t/2-t^2/3+O(1/L).
+\]
+The polynomial equals $3/16-(t-3/4)^2/3$. Taking $d=\lfloor n^{1/4}\rfloor$ approaches the maximum, and every maximizing column must have $t\to3/4$. The fixed-column assertion follows directly from Theorem~\ref{profile}, completing Theorem~\ref{main}.
+
+\textbf{The left endpoint.}
+In fact $P(t)-P(0)\sim-(\log2)t\log^5(1/t)/30$ as $t\downarrow0$. To prove this set $U_d=n(r_{n,d}-q)$ and $B_d=U_d-q^2/2$, suppressing $n$. In $g_n(q+U_d/n)$, after factoring out $d/n$, the first two nonconstant terms are
+\[
+ -B_d/n+(B_d^2/2+qU_d-q^3/3)/n^2 .
+\]
+The remainder is $O(\ell^9/n^3)$ by $U_d=O(\ell^3)$. Subtracting the recurrence for $W$ as in (3) gives
+\[
+ n^2\epsilon_{n+1,d}= B_d^2/2+qU_d+O(\ell^3).
+\]
+Indeed the weight normalization, second-order Taylor term for $W$, logarithm increment and omitted cubic term contribute $O(\ell^3)$ in total after scaling. The polynomial identity in Section 3 gives
+\[
+ B_d=W_d-L^2/2+A_d+d e_{n,d}-(d-1)e_{n,d-1}
+\]
+with the last term omitted at $d=1$. The residuals $e_{n,d}$ are bounded by Theorem~\ref{profile}. Thus $B_1=L^3/6+O(\ell^2)$, $B_2-B_1=-(\log2)L+O(1)$, and $B_d-B_1=O(d\ell)$ uniformly. Also $qU_d-LU_1=O(d\ell^3)$. It follows that
+\[
+ n^2(\epsilon_{n+1,d}-\epsilon_{n+1,1})=
+ \begin{cases}
+ -(\log2)L^4/6+O(\ell^3),&d=2,\\
+ O(d\ell^4),&1\le d\le n .
+ \end{cases}
+\]
+
+\newpage
+Put $M=1/t$, $B=\log M$ and $J\sim\operatorname{Bin}(n-1,t)$. In the series for $P(t)-P(0)$, for $2\le n\le M$ the probability of $J=1$ is $(n-1)t+O(n^2t^2)$ and $\mathbb E[(1+J)\mathbf1_{\{J\ge2\}}]=O(n^2t^2)$ by the second factorial moment. This portion sums to
+\[
+ -\frac{\log2}{6}t\sum_{2\le n\le M}\frac{\log^4 n}{n}+O(t B^4)
+    =-\frac{\log2}{30}t B^5+O(t B^4).
+\]
+For $M<n\le MB^2$ the bound $O(d\ell^4/n^2)$ and $\mathbb E(1+J)=O(nt)$ give $O(t B^4\log B)$ in total. For $n>MB^2$ the absolute residual bound gives $O(t B^4)$. This proves the stated asymptotic. In particular the limiting profile is nonconstant and is not Lipschitz at zero.
+
+\sect{6}{What the boundary condition changes}
+If only (1) and the diagonal are imposed, setting $y_{n,d}=1$ even at $d=0$ violates the fixed-column asymptotic. For any nonnegative column zero with positive recurrence bases, the lower comparison with $F$ still works. When $u<v$ use $T_n(u,v)\ge T_n(v,v)$ by the tangent inequality before comparing. With unrestricted column zero even the harmonic bound can fail.
+
+We now assume the two auxiliary bounds in \cite{question}, allowing equality at the endpoints.
+\[
+               x_{n,d}\le d x_{n,1},\qquad x_{n,1}\le1+\log n.           \tag{4}
+\]
+Write $a_n=x_{n,1}$ in this section, reserving $b_n$ for the zero-boundary solution. The diagonal forces $a_n\ge1$. We show that the rows from column one are nondecreasing and $D_n=\exp(x_{n,2}/2)\ge e+(n-2)/2$ for $n\ge2$. Both hold at two. In a nondecreasing row,
+\[
+ D_{n+1}-D_n>\tfrac12D_n g_n(x_{n,2}-a_n)
+             \ge\tfrac12\exp(a_n-x_{n,2}/2)\ge\tfrac12 .
+\]
+At $m=n+1$, $(e-1+m/2)^2\ge2(e-1)m>em$, so $x_{m,2}>1+\log m\ge a_m$. The remaining comparisons follow from the first inequality pair of Section 2. This completes the induction.
+
+Thus $a_n\ge x_{n,2}/2>\log n-\log2$ for $n\ge2$. Translation by a common constant commutes with $T_n$. Comparing on columns $d\ge2$ with $F-\log2$ below and the zero-boundary solution shifted up by one above now gives
+\[
+ F_{n,d}-\log2<x_{n,d}\le d b_n-\log(d!)+1 ,
+\]
+where $b_n$ here denotes the original zero-boundary first column. These barriers include column one and the diagonal. Hence the fixed-column asymptotic always holds under (4). For $d\ge2$, $d^d/d!\ge2$ yields $x_{n,d}>d\log(n/d)\ge d(H_n-H_d)$ as well.
+
+\newpage
+\textbf{A sharp counterexample in column one.}
+Set $w_1=1$ and prescribe
+\[
+ w_{n+1}=w_n+\tfrac12 g_n(w_n),\qquad
+ x_{n,0}=-(n+w_n)(2^{1/n}-1).
+\]
+Direct substitution gives $a_n=w_n$. The increments of $w$ are positive and smaller than one, so the row comparisons from Section 2 hold from the first column onwards, and every recurrence base is positive. Comparison with the zero-boundary sequence gives $w_n\le b_n\le1+\log n$. For $d\ge2$ we have $d<dw_d$ and
+\[
+        T_n(dw_n,(d-1)w_n)=dw_n+g_n(w_n)\le dw_{n+1}.
+\]
+Strict comparison in the first argument for ordered inputs gives $x_{n,d}<dw_n$. Thus both auxiliary bounds hold.
+
+Now $e^{w_{n+1}}-e^{w_n}>\tfrac12$ by $g_n(w_n)\ge e^{-w_n}$, giving $e^{w_n}\ge n/2$. By the expansion of Section 3 the increment equals $1/2+O(\ell^2/n)$, so $w_n=\log(n/2)+o(1)$. This proves sharpness of the lower shift $\log2$. Since $H_n-1\ge1/2+\log((n+1)/3)$ and $1/2>\log(3/2)$, the proposed lower bound fails in column one for all sufficiently large $n$ in this example.
+
+\sect{7}{An interpretation by sequential selection}
+For the zero boundary, consider independent nonnegative rewards $X_1=1$ and
+\[
+        \Pr(X_{n+1}>t)=(1+t/n)^{-n-1}\qquad (t\ge0).
+\]
+Observe them in order $X_n,X_{n-1},\ldots,X_1$, deciding on each observation whether to accept it, with at most $d$ acceptances. Then $x_{n,d}$ is the maximum expected sum. Indeed all means are one, so the diagonal is $n$. With $n+1$ rewards and $d\le n$, the optimal decision compares the first reward with the opportunity cost $r_{n,d}$. The expected improvement over skipping is
+$\mathbb E[(X_{n+1}-r_{n,d})_+]=g_n(r_{n,d})$ by integration of the tail. This gives (1) and explains the zero boundary.
+
+\begingroup\small
+\textbf{Contributions and verification.}
+BBmmo-code set the research objectives, coordinated the project and managed publication. OpenAI GPT-6, working through Codex with collaborating agents, derived the results, wrote the manuscript and verification code, and ran the checks. The \href{https://github.com/BBmmo-code/Diderot-verification/tree/main/triangular-recurrence}{Lean 4.33.1 proof} constructs the zero-boundary array and verifies both original conclusions for that boundary. The sharper estimates and other boundaries rely on the written proofs. We claim neither independent human review nor priority.
+
+\textbf{License and contact.}
+This article is licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. This notice excludes the verification code. Please report questions or corrections via \href{https://github.com/BBmmo-code/Diderot-verification/issues}{GitHub Issues}.
+\par\endgroup
+
+\begingroup\small
+\begin{thebibliography}{2}\setlength\itemsep{3pt}
+\bibitem{question} Jack, \href{https://math.stackexchange.com/questions/1412290}{Mathematics Stack Exchange, question 1412290}, two-parameter recurrence, 28 August 2015. The displayed question omits column zero.
+\bibitem{first} \href{https://math.stackexchange.com/questions/1250720}{Mathematics Stack Exchange, question 1250720}, 25 April 2015. See \href{https://math.stackexchange.com/a/1250956}{Golbez's answer} for the scalar logarithmic comparison.
+\end{thebibliography}
+\endgroup
+\end{document}

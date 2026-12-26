@@ -1,0 +1,276 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[left=26mm,right=26mm,top=26mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{ink}{HTML}{153652}
+\definecolor{teal}{HTML}{006A68}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdfauthor={BBmmo-code (human) and GPT (AI, via OpenAI Codex)},pdftitle={Distinct root-to-leaf label sets in perfect binary trees}}
+\pagestyle{empty}
+\raggedbottom
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.2pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\head}[1]{\par{\color{ink}\Large\bfseries #1\par}\smallskip}
+\newcommand{\sub}[1]{\par\smallskip{\color{teal}\bfseries #1}\quad}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\B}{B(m,d)}
+\newcommand{\Z}{\mathbb Z}
+
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\pref}[1]{\textsf{#1}}
+\begin{document}
+{\color{teal}\sffamily\small EXTREMAL COMBINATORICS \hfill PART I \quad / \quad RECURRENCE AND CONSTRUCTIONS\par}
+\vspace{5pt}
+{\fontsize{24}{28}\selectfont\bfseries\color{ink}
+Distinct root-to-leaf label sets in\\perfect binary trees\par}
+\vspace{4pt}
+{\small BBmmo-code (human) and GPT (AI, via OpenAI Codex) \hfill 26 December 2026\par}
+\vspace{4pt}
+\textbf{Abstract.}
+We maximise the number of distinct unordered path sets in one labelling of a perfect binary tree with $r$ levels and $n$ available symbols. Each path uses $r$ distinct symbols. Put $d=n-r$. Part I gives an exact matrix recurrence, recovers an optimal labelling and proves explicit formulae for $d\le7$. Part II settles $d=8$, determines the transition to the eventual binomial formula for $d\ge43$ and gives a fixed-length arithmetic expression for every input. The intermediate integers can be extremely large.
+
+\vspace{1pt}
+\head{1\quad Problem and results}
+In the problem of Nizbel99 \cite{question}, let $M(n,r)$ denote the maximum for a single labelling, $1\le r\le n$. The root is at level 1 and all leaves are at level $r$. Labels can be reused across branches. Use the root label $m=n-1$ and place each other vertex label on its incoming edge. With $k=r-1$ and $d=m-k$, every path selects a $k$-subset of $[m]=\{0,\ldots,m-1\}$. Equivalently, it omits a $d$-subset. Write
+\[
+ F(m,d)=M(m+1,m-d+1),\qquad \B=\binom md-\binom m{d-2},
+\]
+with out-of-range lower indices giving zero. Section 2 gives a recurrence for all inputs. Sections 3--5 prove the following explicit results.
+\begin{itemize}\setlength{\itemsep}{2pt}
+\item $F(m,0)=1$ and $F(m,1)=m$. Set
+$(b_2,\ldots,b_7)=(6,10,14,18,23,27)$. For $2\le d\le7$,
+\[
+ F(m,d)=
+ \begin{cases}
+ 2^{m-d},&d\le m<b_d,\\
+ \B-5\max(30-m,0),&d=7,\ m\ge b_7,\\
+ \B,&2\le d\le6,\ m\ge b_d .
+ \end{cases}
+\]
+\item For every $d\ge2$, if $m\ge T_d$ as in Section 4, then $F(m,d)=\B$. The least threshold for validity at all subsequent $m$ is $\Theta(2^{d/2})$.
+\end{itemize}
+
+\sub{A small obstruction.}
+The upper bound $\min\{2^k,\binom mk\}$ in pancho's comment on \cite{question} is not always sharp. Every output meets the first pair of edge labels, even if those two labels agree. Thus, for $m\ge2$ and $k\ge1$,
+\[
+ F(m,d)\le H=\min\left\{2^k,\binom mk-\binom{m-2}k\right\}.
+\]
+For $m=6,k=4$ this gives $14<15$. The successive rows of vertex labels
+$\mathrm{6}$, $\mathrm{01}$, $\mathrm{2534}$, $\mathrm{13240205}$, $\mathrm{3314132345452523}$
+give 14 outputs. For $k=0$ or $m<2$, set $H=1$.
+
+\newpage
+\head{2\quad An exact recurrence over the integers}
+A labelling has at least $j$ different outputs exactly when one can mark $j$ leaves with pairwise different outputs. We only need to label the union of their paths. Every unmarked branch can be filled in afterwards, since $m\ge k$.
+
+\sub{Encoding an output.}
+For each $k$-subset $X$ of $[m]$ let $x_X=\sum_{a\in X}2^a$ and
+$v_X=(1,x_X,\ldots,x_X^{H-1})\T$. Any $j\le H$ different columns are independent by the Vandermonde determinant. For $j$ marked leaves, form the exterior product $w$ of their columns in left-to-right order. The product is nonzero precisely when the outputs are distinct. The empty product is 1. Our use of outer products to avoid cancellation is related to the lifted Vandermonde construction in Section 3.5 of \cite{ext}.
+
+Let $W_{a,b}$ be the matrix sending $u\otimes v$ to $u\wedge v$ for exterior degrees $a,b$. In the standard subset bases, the column for $(I,J)$ vanishes if $I\cap J\ne\varnothing$. Otherwise its only nonzero entry, in row $I\cup J$, is
+$(-1)^{|\{(i,j)\in I\times J:i>j\}|}$. All matrices used below have integer entries.
+
+\sub{Two kinds of states.}
+The set $S$ of edge labels already used determines the available labels and remaining depth $k-|S|$. The order of the prefix has no effect on the remaining choices or final sets. For each $0\le j\le H$, use matrices $G_{S,j}$ for a node and $P_{S,j}$ for a single child position including its incoming edge. Each matrix has order $\binom Hj$. Set
+\[
+ G_{S,0}=P_{S,0}=[1],\qquad G_{S,1}=v_Sv_S\T\quad (|S|=k).
+\]
+At a leaf $G_{S,j}=0$ for $j>1$. For $|S|<k$ and $j\ge1$ use
+\begin{align}
+ P_{S,j}&=\sum_{a\in[m]\setminus S}G_{S\cup\{a\},j}, \label{slot}\\
+ G_{S,j}&=\sum_{i=0}^{j}W_{i,j-i}(P_{S,i}\otimes P_{S,j-i})W_{i,j-i}\T.\label{node}
+\end{align}
+Then the required number is
+\[
+ \boxed{\displaystyle F(m,d)=
+ \deg_z\sum_{j=0}^{H}\tr(G_{\varnothing,j})z^j.}
+\]
+
+\sub{Proof.}
+Each matrix is the sum of $ww\T$ over the local choices and labellings of the marked paths. With no marks there is just one empty choice. A nonempty child position first chooses its label, giving \eqref{slot}. Two choices at a node can always be placed in the two different child positions, with no condition between branches. The labels on the two incoming edges may agree. For a left product $u$ and right product $v$, the outer product of their wedge is
+\[
+ (u\wedge v)(u\wedge v)\T
+ =W_{i,j-i}(uu\T\otimes vv\T)W_{i,j-i}\T.
+\]
+Summation proves \eqref{node}. A repeated output contributes zero, while each choice with distinct outputs contributes $\|w\|^2>0$ to the trace. Thus no two valid choices can cancel, and the degree is the optimum. \hfill$\square$
+
+\newpage
+\head{2.1\quad Recovering one simultaneous labelling}
+At a matrix $G$ carry a positive semidefinite test matrix $D$ with $\tr(DG)>0$. The goal is to recover an actual local choice with $w\T D w>0$. Start with $j=F(m,d)$ and $D$ the identity. A leaf and an empty choice are immediate. At a child position select any summand in \eqref{slot} with positive tested trace and record the corresponding label.
+
+At a node choose a summand of \eqref{node} with positive $D$-tested trace. Denote its two child matrices by $L,R$, put $W=W_{i,j-i}$ and $K=W\T D W$, and use $a,b$ as left and right basis indices. Form
+\[
+ (D_L)_{aa'}=\sum_{b,b'}K_{(a,b),(a',b')}R_{bb'}.
+\]
+Since $R$ is a sum of outer products, $D_L$ is positive semidefinite and $\tr(D_L L)>0$. Recursively recover a left product $u$ with $u\T D_Lu>0$. Next use
+\[
+ (D_R)_{bb'}=\sum_{a,a'}K_{(a,b),(a',b')}u_a u_{a'} .
+\]
+This is again positive semidefinite and $\tr(D_R R)=u\T D_Lu>0$. Recover the right product $v$ and return $u\wedge v$. In particular the second choice is compatible with the actual first choice. Completing unmarked branches cannot erase any marked output or exceed the already proved optimum.
+
+\sub{Cost.}
+For fixed row and column sets of size $j$, split each into parts of sizes $i$ and $j-i$. Summing over $i$ takes $\sum_i\binom ji^2=\binom{2j}j\le4^j$ products. The entire Kronecker product need never be stored. Per prefix, up to polynomial factors in $m+1,H+1$, the time and storage bounds are respectively
+\[
+ \sum_j\binom Hj^2 4^j\le\left(\sum_j\binom Hj 2^j\right)^2=9^H,\qquad
+ \sum_j\binom Hj^2\le4^H.
+\]
+Each minor has absolute value at most $j!2^{mj(H-1)}$. At depth remaining $t$, at most $\binom{2^t}j\max(1,m)^{tj}$ local choices contribute, as empty branches do not carry multiplicities. Hence integer bit lengths are polynomial in $m+1,H+1$. During recovery each contraction adds only polynomially many bits. At most $1+kH$ nonempty vertices are needed. The same row splits suffice for the contractions. The total bounds are $O^*(2^m9^H)$ time and $O^*(2^m4^H)$ working space, plus the output cost for a fully expanded tree.
+
+For $k\le d$, assign a separate pair of labels at each depth to get $2^k$ distinct sets. Otherwise, for $0<d<k$, $m<2k$. The recurrence has log-cost $O(k+H)$, compared to at least $2^k\log(d+1)$ for enumerating all labellings with the root fixed. The ratio tends to zero for growing $d$ and also for bounded positive $d$, when $H\le\binom md$ is polynomial in $k$. The recurrence is still expensive. An alternative implementation retains witnesses with linearly independent wedge coordinates, following the representative-family method \cite{rep,prod}.
+
+\newpage
+\head{3\quad Counting unavoidable omissions}
+Assume $2\le d\le k$. Delete all edges labelled by elements of a $d$-set $D$. Call $D$ blocked if the root ceases to reach any leaf. If a path survives, its $k$ distinct labels exhaust the complement of $D$. Thus the number of different outputs equals $\binom md$ minus the number of blocked sets.
+
+A shape $U$ is an ancestor-closed vertex set containing the root. Write $h=|U|\le d$. Its vertices are internal in the original tree. There are $h-1$ internal edges and $h+1$ boundary edges going from $U$ to its complement. The reachable set is exactly $U$ if $D$ avoids the internal labels and contains all boundary labels. These events are disjoint for distinct shapes. When all $2h$ labels are different, the number of such $D$ is
+\[
+ w(U)=\binom{m-2h}{d-h-1}.
+\]
+Use this as a reference weight even in the presence of repetitions. For every $U$,
+\[
+ \sum_{V\supseteq U,\ |V|\le d}w(V)=\binom{m-h+1}{d-h-1}.\tag{3}
+\]
+To prove this, work in the infinite ordered binary tree. Give each internal edge weight $1-q$ and each boundary edge weight $q$. A boundary position may be left as it is or expanded into two branches. Its total weight over finite expansions satisfies $A=q+(1-q)A^2$ with zero constant term, whence $A=q/(1-q)$. Total weight above $U$ is $(1-q)^{h-1}A^{h+1}$. Put $q=z/(1+z)$, multiply by $(1+z)^m$ and take $[z^d]$. This gives (3), since shapes larger than $d$ cannot contribute and all smaller shapes fit. At the root alone the sum is $\binom m{d-2}$.
+
+\sub{Minimal repetitions.}
+Let $\mathcal C$ consist of inclusion-minimal shapes of size at most $d$ with a repeated label among the $2h$ edges. In each, repetitions occur only on the boundary. Indeed, if a repeated edge were internal, removing its lower endpoint and descendants would preserve both upper endpoints, since equal labels lie on incomparable edges. This contradicts minimality. Thus a shape in $\mathcal C$ has $h-1$ different internal labels and at most $h$ boundary labels disjoint from them. Padding the latter to $h$ labels gives at least $\binom{m-2h+1}{d-h}$ actual blocked sets.
+
+Every shape with a repetition contains one of these minimal shapes. Subtract the full weight of every upward family in (3), possibly subtracting more than necessary, and add back only the actual minimal events. For the total number $L$ of blocked sets this gives
+\[
+ \boxed{L\ \ge\ \binom m{d-2}+
+ \sum_{U\in\mathcal C}\Delta_{|U|},\qquad
+ \Delta_h=\binom{m-2h+1}{d-h}-\binom{m-h+1}{d-h-1}.}\tag{4}
+\]
+The bound itself needs no sign condition on the differences.
+
+\newpage
+\head{4\quad A construction for fixed omission size}
+For $m\ge d^2$ all differences in (4) are strictly positive. In fact $\Delta_d=1$, and for $h<d$, with $s=d-h$ and $x=m-2h+1$,
+\[
+ \frac{\binom{x+h}{s-1}}{\binom{x}{s}}
+ =\frac{s}{x-s+1}\prod_{u=1}^h
+ \left(1+\frac{s-1}{x-s+1+u}\right)
+ \le\frac{(d-1)e^{1/4}}{(d-1)^2+2}<1.
+\]
+Here $x-s+1\ge(d-1)^2+2$ and $h(s-1)\le(d-1)^2/4$. Thus $F(m,d)\le\B$ in this range.
+
+\sub{Label budget.}
+Fix $d\ge2$. Let $p_d$ be the least odd integer at least $d+1$. For $i=d-1,\ldots,1$ take $p_i=p_{i+1}$ if $p_{i+1}\ge2^{d+1-i}$ and $p_i=3p_{i+1}$ otherwise. Inductively $p_i\ge\max(d+1,2^{d+1-i})$ and $p_j\mid p_i$ for $i\le j$. We will use
+\[
+ m\ge T_d=\sum_{i=1}^{d-1}\min(2^i,p_i)+d p_d.
+\]
+This implies $m\ge d^2$. Since $p_i\le\max(p_d,3\cdot2^{d+1-i})$, splitting the sum at $\lfloor d/2\rfloor$ gives $T_d=O(2^{d/2}+d^2)$ by two geometric sums.
+
+Identify edges at depth $i$ with binary words $w$ of length $i$ and denote the integer represented by $w$ by $v(w)$. At depths $1\le i<d$ use separate labels
+\[
+                    (i,\,v(w)\bmod p_i).
+\]
+Reserve $p_d$ pairwise disjoint blocks of $d$ new labels, also disjoint from all earlier levels. A word at depth $d$ takes the first label of block $v(w)\bmod p_d$.
+
+\sub{The fixed continuation.}
+After selecting a block, keep its $d-1$ remaining labels in a reserve queue. List the unused labels outside this block in any fixed order. At each step take either the first list entry or the first reserve entry. In both cases discard the first list entry, and remove a reserve entry only when used. Once the reserve is empty, instead offer the two ends of the remaining list and remove the chosen end. Stop at depth $k$. The initial list has $b=m-2d+1$ entries, and the remaining depth is $b-1$. This defines a legal tree on every branch.
+
+Suppose a target $D$ avoids the selected prefix and the entire block. Use a reserve entry just when the next list entry belongs to $D$. At least $d-1$ of the $d$ elements of $D$ occur in the first $b-1$ entries. When the reserve runs out, one desired omission remains, and repeatedly choosing the other end leaves that element untouched. This rule finds a path in a single fixed tree. The labelling is independent of $D$.
+
+\newpage
+\head{4.1\quad Why projection collisions cause no extra loss}
+At depth $d$ provisionally delete an edge if its entire block is not disjoint from $D$. At ordinary depths delete edges labelled in $D$ as before. Let $b_i$ count members of $D$ in the labels assigned to depth $i$, including all block members at depth $d$. Write $C_t=\sum_{i\le t}b_i$, so $C_t\le d$.
+
+Suppose $j\le d$ is the first depth with no surviving word. Use a single modulus $p=p_j$ throughout this argument. Let $S_t$ be the set of residues of surviving words of length $t$, starting with $S_0=\{0\}$. Before deletions, the next residues are $2S_{t-1}+\{0,1\}$ in $\Z/p\Z$. Multiplication by 2 is a bijection, and a nonempty proper subset grows by at least one on taking its union with its translate by 1. As $p\mid p_t$ for $t\le j$, each prohibited label or block removes at most one residue. Therefore
+\[
+ C_t+|S_t|\ \ge\ \min(p,C_{t-1}+|S_{t-1}|+1),\qquad 1\le t\le j.\tag{5}
+\]
+
+Consider the first level $i\le j$ at which two candidate child words collide modulo $p$ \emph{before} deletions. Their parents are distinct. If the common prefix has length $\ell$, the two integer values differ by at least $p$ and at most $2^{i-\ell}-1$. Hence $\ell\le i-\lfloor\log_2p\rfloor-1$. Up to depth $i-1$, retain each deleted edge out of a surviving parent as a terminal edge. This full binary tree has $c+|S_{i-1}|$ leaves, where $c$ counts previously deleted edges. No earlier collision occurred, so $c\le C_{i-1}$. The strict ancestors of the two parents alone give $2(i-1)-(\ell+1)$ internal vertices. Thus
+\[
+ C_{i-1}+|S_{i-1}|\ge 2(i-1)-\ell\ge i+\lfloor\log_2p\rfloor-1.
+\]
+Using (5) up to $j$ gives $C_j+|S_j|\ge\min(p,j+\lfloor\log_2p\rfloor)\ge d+1$, impossible. There was no collision, even at the last deletion.
+
+The surviving vertices together with the terminal blocked edges form a full tree with at most $d$ leaves, as each uses a different element of $D$. Its height is at most $d-1$, so all blocking occurred at ordinary depths. Conversely, any word surviving depth $d$ routes to a complete path by Section 4. Every full tree formed by a shape $U$ and its boundary edges, with $s=|U|+1\le d$ leaves, has distinct edge labels. Indeed two equal labels at depth $i$ would force at least $2i-\ell\ge i+\lfloor\log_2p_i\rfloor+1>d$ leaves by counting their strict ancestors. Each such $U$ contributes $w(U)$, and the events are disjoint. Thus (3) counts the blocked sets exactly, giving $L=\binom m{d-2}$.
+
+\sub{Order of the threshold.}
+Put $t=\lfloor(d+1)/2\rfloor$. If $d^2\le m<2^{t+1}-2$, the first $t$ edge levels contain equal labels. Their upper endpoints and ancestors form a shape of size at most $2t-1\le d$. By (4) the loss is strictly larger. For all sufficiently large $d$, this gives a lower bound $2^{t+1}-2$ on the least eventual threshold. The upper bound $T_d$ proves the stated order.
+
+\newpage
+\head{5\quad Exact formulae through seven omissions}
+For $d=0$ every path uses all labels. For $d=1$, at each step offer the two ends of the remaining list, so any single label can be left out. For $2\le d\le7$, the smaller range in Section 1 uses the leaf bound. For $m\ge b_d$ we have $m\ge4d-2$. All differences in (4) are positive. Indeed, for $q=d-h\ge1$ and $x=m-2h+1$,
+\[
+ \frac{\binom xq}{\binom x{q-1}}=\frac{m-d-h+2}{d-h}>3,\qquad
+ 1-\frac{\binom x{q-1}}{\binom{x+h}{q-1}}
+ \le\frac{h(q-1)}{x+h}\le\frac{(d-1)^2}{4(3d-1)}<\tfrac12 .
+\]
+The second estimate is the union bound for hitting $h$ distinguished points in a random $(q-1)$-subset. Also $\Delta_d=1$. Thus $F(m,d)\le\B$.
+
+\sub{Why seven omissions require a correction.}
+Assume $d=7$ and $27\le m\le29$. For $h\le5$ the preceding bounds give $\Delta_h>\binom x{q-1}\ge x\ge18$, and $\Delta_6=m-12\ge15$. A minimal repetition of size at most 6 therefore gives at least $15\ge5(30-m)$ extra losses. Suppose none exists.
+
+The closure of two edges consists of their upper endpoints and all ancestors of those endpoints. Comparable edges carry distinct labels. For incomparable edges of depths $i,j$ with common prefix length $s$, the closure has size $i+j-s-1$. Among the 30 edges at depths 1 through 4, each pair has closure size at most 7. There are at least $30-m$ equal-label pairs.
+
+Now fix one of the four words $u$ of length two. Take the 14 edges through depth 3, the eight depth-4 edges starting with the first bit of $u$, and the eight depth-5 edges starting with $u$. Among the first 22 edges each closure has size at most 6, so their labels are all different. Pairing a depth-5 edge with an edge from these three groups yields closure size at most $5+3-1$, $5+4-2$, or $5+5-3$, respectively. There are again at least $30-m$ equal-label pairs, each involving a depth-5 edge from this group. These four counts and the first count use disjoint sets of pairs.
+
+Each of these at least $5(30-m)$ pairs gives a minimal repetition of size 7. If the closures are distinct, each adds $\Delta_7=1$ to (4). If two pairs share a closure, its eight boundary edges carry at most six labels. Six different internal labels are disjoint from them. This one event contributes at least $m-12\ge15$ blocked sets with zero reference weight. In both cases the claimed correction follows.
+
+\sub{A product construction.}
+Concatenate trees on disjoint non-root alphabets by attaching copies of the second edge tree below each leaf of the first. Distinct outputs within each factor imply distinct concatenated outputs by intersecting with the respective alphabets. The depths and omission counts add. Thus the finite examples below give full leaf counts in further ranges, for example $d=7u,\ k\le19u$.
+
+\newpage
+\head{5.1\quad Finite certificates and extension}
+For a prefix of depth $\ell$, call a set accessible if some prefix path avoids it. Suppose the complete tree realizes every accessible $d$-set and $m\ge2d+\ell-1$. Add a new label $t$ and two children below each old leaf. One child always uses $t$, preserving every old omission set.
+
+To realize the targets containing $t$, match each accessible $(d-1)$-set $E$ to an accessible old $d$-set $D\supset E$. A prefix path avoiding $E$ gives at least $m-(d-1)-\ell\ge d$ choices of the extra element. A right vertex has degree at most $d$. Counting edges from any collection of left vertices proves Hall's condition. For a matched pair, use the unique label of $D\setminus E$ on the second child of one old leaf omitting $D$. Its new omission set is $E\cup\{t\}$. Fill unused positions with $t$. This proves the extension, with no change to the prefix.
+
+\sub{Certificates.}
+The accompanying files store complete trees in breadth-first order, with the root at index 1 and children at $2i,2i+1$. The small cases use JSON arrays, and each binary file uses one unsigned byte per vertex. Here $N$ denotes the verified number of distinct outputs.
+\begin{center}
+\small\renewcommand{\arraystretch}{1.13}
+\begin{tabular}{rrr@{\qquad}rrr@{\qquad}l}
+\hline
+$d$ & $m$ & $N$ & $d$ & $m$ & $N$ & Source for the pair\\ \hline
+2&5&8&2&6&14&Text below and Section 1\\
+3&9&64&3&10&110&\pref{enum\_seeds.json}\\
+4&13&512&4&14&910&\pref{seed4\_}$m$\pref{\_4.json}\\
+5&17&4,096&5&18&7,752&\pref{seed4\_}$m$\pref{\_5.json}\\
+6&22&65,536&6&23&92,092&\pref{seed4\_}$m$\pref{\_6.json}\\
+7&26&524,288&7&27&807,285&\pref{seven\_}$m$\pref{.bin}\\
+7&28&1,085,750&7&29&1,442,020&\pref{seven\_}$m$\pref{.bin}\\
+&&&7&30&1,893,294&\pref{seven\_30.bin}\\ \hline
+\end{tabular}
+\end{center}
+For $m=5,d=2$ the rows are $\mathrm{5}$, $\mathrm{01}$, $\mathrm{2323}$, $\mathrm{43414042}$. The smallest tree listed for each $d$ has distinct outputs at all leaves. Taking a subtree and removing the common prefix and its labels gives all smaller admissible $m$.
+
+For each $2\le d\le7$ let $b$ be the largest $m$ in its rows. For the prefix of depth $d-1$, exhaustive checking gives exactly $\binom b{j-2}$ inaccessible $j$-sets for every $0\le j\le d$. The $j=d$ count agrees with the full-tree deficit, so the extension applies, since $b\ge3d-2$. For any $m\ge b$, the number of inaccessible $d$-sets is
+$\sum_j\binom b{j-2}\binom{m-b}{d-j}=\binom m{d-2}$.
+Together with the upper bounds this proves the table of formulae in Section 1.
+
+\newpage
+\head{6\quad Reproducibility and scope}
+The finite computations in Section 5.1 are certificate checks. The following independent description specifies the complete checks needed for the proof. The search strategy and floating-point optimization used to locate candidates play no role in certifying optimality.
+
+\sub{Checking one tree.}
+Require exactly $2^{m-d+1}-1$ entries, the first equal to $m$. Begin at the root with all $m$ non-root labels available. For each of the two children, require its label to be in the current available set and recursively visit it with that label removed. At a leaf insert the remaining set in a common dictionary. Its final cardinality gives $N$.
+
+\sub{Checking one prefix.}
+For every label $a$ form a bit vector $V_a$ marking the paths of length $d-1$ that avoid $a$. For each $j$-subset $D$, intersect the corresponding bit vectors, starting from the all-ones vector. Count an obstruction exactly when the result is zero. This counts all obstructions, including ones involving label repetitions across branches. For the last row, at $m=30$, the successive counts are
+\[
+             0,\ 0,\ 1,\ 30,\ 435,\ 4060,\ 27405,\ 142506.
+\]
+The scripts \pref{verify\_paper.py}, \pref{seed4\_check.py} and \pref{seven\_check.py} use standard Python with assertions enabled. The first checks the small cases and the others check the larger certificates. The second also constructs an actual one-level extension for $d=4,5,6$. A separate implementation, \pref{auditseed\_trees.py}, compares accessible and realized families directly.
+
+\sub{Scope.}
+The integer recurrence answers all inputs but its exponential dependence on the upper bound $H$ limits direct computation. Part II extends the explicit ranges to $d=8$ and to a transition region for $d\ge43$. No general equality with the smaller of the leaf bound and $B(m,d)$ holds, even for $k>d$.
+
+\sub{Contributions and data.}
+BBmmo-code set the research goal, requested a complete solution and verification, and made the publication decision. GPT, via OpenAI Codex, developed the proofs, wrote the code and manuscript, and ran internal checks. Neither part has undergone external peer review. We make no priority claim. Both parts and the original certificates are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. See the \href{https://github.com/BBmmo-code/Diderot-verification/tree/main/pathsets}{verification files} and \href{https://github.com/BBmmo-code/Diderot-verification/issues}{repository issues}.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\bibitem{question} Nizbel99. \href{https://math.stackexchange.com/questions/2795835/}{Counting the labellings of paths in perfect binary trees}. Mathematics Stack Exchange, question 2795835, 25 May 2018. Upper-bound comment by pancho, 29 May 2018.
+\bibitem{rep} F. V. Fomin, D. Lokshtanov, F. Panolan, and S. Saurabh.
+\href{https://doi.org/10.1145/2886094}{Efficient computation of representative families with applications in parameterized and exact algorithms}. J. ACM 63(4), article 29, 2016.
+\bibitem{prod} F. V. Fomin, D. Lokshtanov, F. Panolan, and S. Saurabh.
+\href{https://doi.org/10.1145/3039243}{Representative families of product families}. ACM Trans. Algorithms 13(3), article 36, 2017.
+\bibitem{ext} C. Brand, H. Dell, and T. Husfeldt. \href{https://arxiv.org/abs/1804.09448}{Extensor-Coding}. arXiv:1804.09448, 2018.
+\end{thebibliography}
+\endgroup
+\end{document}

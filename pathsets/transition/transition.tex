@@ -1,0 +1,517 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=24mm,right=24mm,top=23mm,bottom=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,hyperref}
+\definecolor{ink}{HTML}{153652}
+\definecolor{teal}{HTML}{006A68}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdfauthor={BBmmo-code (human) and GPT (AI, via OpenAI Codex)},pdftitle={Distinct path sets in perfect binary trees: transition formulae and a uniform expression}}
+\pagestyle{empty}
+\raggedbottom
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.8em}
+\clubpenalty=10000
+\widowpenalty=10000
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{0pt}{-2.0ex}{.8ex}{\large\bfseries\color{ink}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{0pt}{-1.6ex}{.7ex}{\normalsize\bfseries\color{teal}}}
+\makeatother
+\begin{document}
+{\sffamily\color{teal}\small EXTREMAL COMBINATORICS \hfill PART II \quad / \quad TRANSITIONS AND EXACT FORMULA\par}
+\vspace{8pt}
+{\fontsize{22}{26}\selectfont\bfseries\color{ink}
+Distinct path sets in perfect binary trees\par}
+{\large\color{teal}Transition formulae and a uniform arithmetic expression\par}
+\vspace{3pt}
+{\small BBmmo-code (human) and GPT (AI, via OpenAI Codex) \hfill 26 December 2026\par}
+\vspace{6pt}
+
+\textbf{Abstract.}
+Write \(m=n-1\) and \(d=n-r\) for a perfect binary tree with \(r\) levels labelled from \(n\) symbols, with no repetition on a path. We determine the maximum number of distinct unordered path sets in the transition between two consecutive thresholds for every \(d\ge43\). The deficit from the eventual binomial formula is piecewise linear. A separate certificate argument settles every case with \(d=8\). Finally, an expression of fixed length gives the maximum for all \(n,r\) and the arc counts of an optimal labelling. It uses integer powers, floors and logarithms on very large integers. The structural results and the arithmetic expression have different computational uses.
+
+
+\section*{1. Problem and statements}
+
+The problem was posed by Nizbel99 in \href{https://math.stackexchange.com/questions/2795835/}{Math.SE question 2795835}. We use a computer-assisted proof in Section 8. The general formula in Sections 9 and 10 is independent of the certificates.
+
+Let \(1\le r\le n\). The root is at level 1, every internal vertex has two children, and all leaves are at level \(r\). Each vertex receives one of \(n\) labels. Labels along a path from the root to a leaf must be distinct. Labels on different branches can be shared. Write \(M(n,r)\) for the largest number of different unordered path sets in a single such labelling.
+
+Fix the root label and move every other label to the incoming edge of its vertex. There are \(m=n-1\) available edge labels and \(k=r-1=m-d\) edges on each path, where \(d=n-r\). The root has depth zero. Every path omits a \(d\)-set of edge labels. For a \(d\)-set \(D\), delete the edges with labels in \(D\). The set \(D\) occurs as an omitted set exactly when a leaf remains reachable from the root. We call \(D\) a failure otherwise. Put
+\[
+ F(m,d)=M(m+1,m-d+1),\qquad B(m,d)=\binom md-\binom m{d-2}.
+\]
+Binomial coefficients with lower index out of range are zero. Write \(x_+=\max(x,0)\).
+
+For \(d=2a-1\) or \(2a\), put \(A=2^a\) and define
+\[
+\begin{aligned}
+ H_{2a-1}&=2A-2,\qquad H_{2a}=3A-2,\\
+ E_{2a-1}(m)&=5(2A-2-m)_+,\\
+ E_{2a}(m)&=2(3A-2-m)_++4(9A/4-2-m)_++8(5A/2-2-m)_+.
+\end{aligned}
+\]
+
+\textbf{Theorem 1.} Suppose \(d\ge8\) and \(m\ge H_{d-1}\). The minimum, over all legal labellings, of the number \(L_{\le d}\) of failures leaving at most \(d\) reachable vertices is
+\[
+ \min L_{\le d}=\binom m{d-2}+E_d(m).
+\]
+Consequently \(F(m,d)\le\min\{2^{m-d},B(m,d)-E_d(m)\}\).
+
+\textbf{Theorem 2.} For \(d\ge43\) and \(m\ge H_{d-1}\),
+\[
+ \boxed{F(m,d)=B(m,d)-E_d(m).}
+\]
+In particular the smallest integer \(m_0\) such that \(F(m,d)=B(m,d)\) for every \(m\ge m_0\) is \(H_d\). Indeed, \(E_d(H_d-1)>0\).
+
+For example, Theorem 1 gives \(E_8(m)=2(46-m)_++4(34-m)_++8(38-m)_+\) for \(m\ge30\). At \(m=31\) this subtracts 98 from \(B(31,8)\), giving the bound \(7\,152\,346\). Section 8 shows that this bound is attained. The numerical cutoff 43 in Theorem 2 is sufficient for the estimates below.
+
+\section*{2. Counting small failures}
+
+A \emph{shape} is a nonempty ancestor-closed set of vertices. A shape with \(h\le d\) vertices has \(h-1\) internal edges and \(h+1\) boundary edges directed out of it, since \(k\ge d\) throughout our range. The shape is exactly the reachable set if the labels of all its internal edges avoid \(D\) and the labels of all its boundary edges belong to \(D\). These events are disjoint over shapes.
+
+If the \(2h\) labels are all distinct, the number of such \(D\) is \(w_h=\binom{m-2h}{d-h-1}\). We use this as a baseline for every shape. For a fixed shape \(U\) of size \(h\le d\),
+\[
+ \sum_{V\supseteq U,\ |V|\le d} w_{|V|}
+   =\binom{m-h+1}{d-h-1}. \tag{1}
+\]
+To see this, give internal edges weight \(1-q\) and boundary edges weight \(q\). The formal series for all possible finite extensions at a boundary edge in the infinite tree satisfies \(T=q+(1-q)T^2\) with zero constant term, so \(T=q/(1-q)\). The total weight over extensions of \(U\) is
+\((1-q)^{h-1}T^{h+1}=q^{h+1}/(1-q)^2\). Substitute \(q=z/(1+z)\), multiply by \((1+z)^m\) and take the coefficient of \(z^d\). Larger shapes contribute zero, and every required shape fits in our finite tree. This proves (1). In particular the sum of all baselines is \(\binom m{d-2}\).
+
+A \emph{conflict} is a shape with a repeated label among its internal and boundary edges. In an inclusion-minimal conflict, every repeated pair lies on the boundary. If one member were internal, removing its lower vertex and all descendants would preserve both upper vertices of the pair, since equal-labelled edges are incomparable on paths. This contradicts minimality. Thus the \(h-1\) internal labels are distinct and disjoint from at most \(h\) boundary labels. Requiring \(D\) to contain a set of \(h\) labels extending the boundary labels and avoiding the internal ones gives at least \(\binom{m-2h+1}{d-h}\) choices for \(D\).
+
+Subtract the baselines of all extensions of every minimal conflict, allowing multiple subtractions, and add back only the actual events at the minimal conflicts themselves. By (1),
+\[
+ L_{\le d}\ge\binom m{d-2}+\sum_U\Delta_{|U|},
+ \qquad
+ \Delta_h=\binom{m-2h+1}{d-h}-\binom{m-h+1}{d-h-1}. \tag{2}
+\]
+The sum is over inclusion-minimal conflicts of size at most \(d\). For one with at most \(h-1\) distinct boundary labels, its first term may be increased to \(\binom{m-2h+2}{d-h+1}\) by the same argument.
+
+\section*{3. Balls and repeated pairs}
+
+The \emph{parent} of an edge is its upper vertex. The \emph{closure} of two edges consists of their parents and all ancestors of those parents. If the parents have depths \(t,u\) and their last common ancestor has depth \(l\), the closure size is \(h=t+u-l+1\).
+
+Attach to each parent of depth \(t\) two auxiliary paths of length \(t\), one for each outgoing edge. Represent an edge by the far endpoint of its path. The two edges at the root are represented by two copies of the root. The distance between representatives of two distinct edges is \(2(h-1)\). Their midpoint is in the original tree. If \(t\ge u\), it lies \(t-u\) steps towards the first parent from the last common ancestor, since \(t-u\le t-l\). Its depth has the parity of \(h-1\).
+
+Take balls of radius \(d-1\) centred at original vertices \(v\) of depths \(s\le d-1\) with \(s\equiv d-1\pmod 2\). Let \(K_v\) be the set of edges represented in the ball. Any two have closure size at most \(d\). Conversely, any such pair lies in a ball, by taking its midpoint or, if the parity is wrong, a child of its midpoint. For \(h=d\) the only centre is the midpoint, and both representatives are on the sphere. For \(h=d-1\) the possible centres are neighbours of the midpoint. These statements follow from the identity that the larger distance to the two representatives is \(h-1\) plus the distance to their midpoint.
+
+Write \(b=(d-1-s)/2\). A parent belongs to the ball in the sense that its two outgoing edges are in \(K_v\) exactly when it is at most \(b\) steps below its last common ancestor with \(v\). The descendants of \(v\), including \(v\), therefore contribute \(2^{b+1}-1\) parents. Each strict ancestor with its side branch contributes \(2^b\). Hence
+\[
+ N_s=|K_v|=(s+2)2^{b+1}-2.
+\]
+For \(b\ge1\), the strict interior has \((s+2)2^b-2\) edges and the sphere has \((s+2)2^b\). The three directions from the centre, upwards, left and right, account respectively for \(s2^b,2^b,2^b\) edges on the sphere. At the root the upward group is empty.
+
+As \(s\) increases by two, \(N_s\) is nonincreasing. For odd \(d\), \(N_0=N_2=2A-2\) and \(N_4=3A/2-2=H_{d-1}\). For even \(d\), \(N_1=3A-2,\ N_3=5A/2-2\) and \(N_5=7A/4-2<H_{d-1}\).
+
+We charge equal-labelled unordered pairs in the first two depths of balls. For odd \(d\), charge one per pair in each ball. A label with \(j\) occurrences gives \(\binom j2\ge j-1\) pairs, so the five balls contribute at least \(5(2A-2-m)_+\) altogether. For even \(d\) give the eight balls at depth 3 the same rule. Their total is at least \(8(5A/2-2-m)_+\).
+
+In each of the two balls at depth 1, charge one for a pair on the sphere and three for any pair meeting the strict interior. A label occurring \(x\) times in the interior and \(y\) times on the sphere contributes
+\[
+ \binom y2+3\left(xy+\binom x2\right)
+ \ge j y+\binom{j+1}2(x-1),\qquad j=0,1,2 .
+\]
+For \(x=0\) use \((y-j)(y-j-1)\ge0\). For \(x\ge1\) use \(3xy\ge jy\) and \(3\binom x2\ge\binom{j+1}2(x-1)\). Summing over all labels and taking the largest bound gives at least
+\[
+ \max\{0,3A-2-m,15A/2-6-3m\}
+   =(3A-2-m)_++2(9A/4-2-m)_+
+\]
+per ball. The total charge is thus at least \(E_d(m)\) in either parity.
+
+\section*{4. Paying the charges from minimal conflicts}
+
+Put \(z=m-2d\). We have
+\[
+ z\ge2d-2\ge14,\qquad z+5\ge(d-1)^2/3,\qquad
+ E_d(m)\le7(m+2)/2\le7z+14 .
+\]
+For the first two inequalities check \(d=8,9\) at the smallest admissible \(m\), then increase \(d\) by two. The minimum \(m\) changes to \(2m+2\) and the minimum \(z\) to \(2z+2d-2\). For the third, the maximum deficit at \(m=H_{d-1}\) is \(7A\) for even \(d\) and \(5A/2\) for odd \(d\).
+
+Now \(\Delta_d=1,\ \Delta_{d-1}=z+2\) and
+\[
+ \Delta_{d-2}=\binom{z+5}2-(z+d+3)
+ \ge z^2/2+3z+6>7z+14 .
+\]
+For \(q=d-h\ge3\), the ratio of the subtracted term in (2) to the positive term satisfies
+\[
+ \frac{\binom{z+2q+1+h}{q-1}}{\binom{z+2q+1}q}
+ \le\frac q{z+q+2}\exp\!\left(\frac{h(q-1)}{z+q+2}\right)
+ \le e^{3/4}/3<3/4.
+\]
+Increase the top index of the numerator one step at a time and use \(1+x\le e^x\), then \(q\le d-1\) and \(h(q-1)\le(d-1)^2/4\). Thus
+\(\Delta_h>\tfrac14\binom{z+2q+1}q\ge\tfrac14\binom{z+7}3>\binom{z+5}2\).
+All increments are positive, and a single minimal conflict of size at most \(d-2\) proves the required lower bound. Assume henceforth that there is none.
+
+Assign the charge of each counted pair to any minimal conflict contained in its closure. A pair of closure size \(d\) has total charge one by uniqueness of the centre. For size \(d-1\) the total is at most three in the odd case. In the even case the midpoint has even depth. The root has two neighbours of charge at most three each. At depth 2 the upward neighbour charges at most three and the two downward neighbours at most one each. Deeper midpoints have at most one charging neighbour. Six is therefore a common bound.
+
+Parents in the counted balls have depth at most \((d+2)/2\le d-3\). A minimal conflict \(U\) receiving charges has at least \(d-1\) vertices and lies in the union of two paths to such parents. It must have exactly two incomparable maximal vertices. A pair with closure exactly \(U\) uses one outgoing edge at each maximal vertex. The two siblings at any such vertex have distinct labels by our exclusion of smaller conflicts. Hence at most two pairs have the same closure.
+
+If \(|U|=d\), one pair costs \(\Delta_d=1\), and two pairs give the improved increment \(z+2\) from (2). For \(|U|=d-1\), a strictly larger charged closure containing \(U\) must extend one of its two maximal vertices by one child. There are at most four such extensions, each contributing at most two units. With one pair at \(U\) the total is at most \(6+8=14\le z+2\). With two pairs it is at most \(12+8=20\), covered by the improved increment \(\binom{z+4}2-1\). This proves the lower bound in Theorem 1.
+
+\section*{5. Attaining the small-failure bound}
+
+We construct a labelling with no repeated pair of closure size below \(d\), and exactly \(E_d(m)\) repeated pairs of closure size \(d\), all with different closures.
+
+Process increasing parent depths \(t\). When \(s=2t-(d-1)\ge0\) and \(t\le d-1\), group new edges by the ancestor \(v\) of their parent at depth \(s\). These are the \(2^{b+1}\) new edges in \(K_v\), where \(b=t-s\). Every edge of parent depth \(u\le t\) forming a closure of size at most \(d\) with a new edge also belongs to \(K_v\). Indeed, if the two parents have last common ancestor at depth \(l<s\), use \(u-l\le d-1-t=b\). If \(l\ge s\), use \(u-s\le b\). Different groups at the same depth are therefore independent for this restriction.
+
+Old edges in \(K_v\) have distinct labels by induction. For \(b\ge1\) all old representatives on the sphere lie in the upward direction, so no two old edges in this ball have closure size \(d\). For \(b=0\) their parents are on one ancestor chain and have depth at most \(d-2\). We allow equal labels only in different directions on the sphere, which gives closure size exactly \(d\).
+
+In a ball where equal pairs are needed, each direction will have distinct labels internally. To ensure distinct closures for the pairs, it suffices to prevent the same unordered pair of labels appearing at two sibling positions in different directions. A list of \(w\ge8\) distinct labels, \(w\) even, can be paired while avoiding up to two forbidden partners per label. The graph of allowed pairs has minimum degree at least \(w/2\). If a maximum matching left two vertices uncovered, their degree sum would be at least \(w\), with all neighbours covered. Some matched edge would receive at least three incidences from these two vertices and could be replaced by two edges, a contradiction.
+
+For odd \(d\), label the first \(a-1\) edge levels distinctly. For the ball at depth zero choose two lists of \(A/2\) distinct labels each from the remaining \(m-A+2\ge A/2\) labels, with intersection of size \((2A-2-m)_+\). Put one list in each direction, pairing the second to avoid sibling pairs from the first.
+
+For even \(d\), label the first \(a\) edge levels distinctly. For each ball at depth one, the three directions have \(w=A/2\) edges each, with the upward direction already labelled. After excluding the strict interior, \(T=m-3A/2+2\ge w\) labels are available. Arrange them in a cycle beginning with the \(w\) upward labels. Read the next \(2w\) entries in two successive lists of length \(w\) for the left and right directions. Each list has distinct labels, and the multiplicities among the \(3w\) entries differ by at most one. Summing the numbers of pairs from multiplicities zero through three gives
+\[
+ (3w-T)_++2(3w/2-T)_+
+    =(3A-2-m)_++2(9A/4-2-m)_+ .
+\]
+Pair the left list avoiding sibling pairs from above, then the right list avoiding both earlier directions.
+
+In the second batch of balls, at \(s=2\) for odd \(d\) and \(s=3\) for even \(d\), each ball has \(H_{d-1}\) old edges and \(A/2\) new ones. The upward part of the sphere has respectively \(A/2\) or \(3A/4\) old edges. Use as many labels absent from the ball as possible, then exactly \((N_s-m)_+\) different upward sphere labels. Pair the whole new list avoiding old sibling pairs. Every later ball has \(N_s\le m\), so its new labels may all be distinct from one another and from its old labels.
+
+After parent depth \(d-1\) complete every path arbitrarily with unused labels. All equalities arranged earlier occur between incomparable parents. A repeated pair of closure size \(d\) is counted in exactly one ball, and the pairing condition gives distinct closures. Every one of these closures contributes one failure, since it has \(d\) distinct boundary labels and all internal labels are distinct from them. Other shapes of size \(d\) contribute zero. All smaller shapes give their baselines, summing to \(\binom m{d-2}\). This completes Theorem 1.
+
+\section*{6. Extending the construction for large \(d\)}
+
+Assume \(d\ge43\) and \(m\ge H_{d-1}\). Use a fixed palette of size \(P=\min(m,H_d)\) until the final part of the construction. We have \(2^{d/2}\le A\le P\le3A\) and \(E_d(P)=E_d(m)\). Generate ordinary edges down to depth \(d+4\) in order of parent depth. Impose the following two conditions on all edges already labelled.
+
+\noindent\textcolor{teal}{\textbullet}\enspace \textbf{G.} Every equal-labelled pair has closure size at least \(d\).
+
+\noindent\textcolor{teal}{\textbullet}\enspace \textbf{S.} Every shape of size at most \(d+4\) contains at most one equal-labelled unordered pair among its internal and boundary edges together.
+
+
+Equivalently, the union of the closures of any two distinct equal-labelled pairs has at least \(d+5\) vertices. The pairs may share an edge. We also enforce distinct labels along each path.
+
+\subsection*{6.1 A local bound on forbidden labels}
+
+Suppose that G holds on the old edges, all of parent depth at most \(t\le d+3\). At a new edge \(p\) of parent depth \(t\), at most
+\[
+ D_0=35\cdot 2^8(d+5)
+\]
+labels can violate S through a pair involving \(p\). The old labelling need not satisfy S.
+
+In a witnessing shape \(W\) there is an old equal pair \(f,g\). Even if both pairs use \(p\), their other two edges form such a pair. Write \(U\) for its closure and \(P_p\) for the vertex path from the root to the parent of \(p\). Put \(z=|U|-d\) and \(b'=|P_p\setminus U|\), so \(b'+z\le4\). Name the edges so that the parent of \(f\) descends from, or equals, the deepest vertex \(v\) of \(U\cap P_p\). Its depth is \(x=t-j\) with \(0\le j\le b'\).
+
+Fix \(b',j,z\). There are at most \(2^{b'-j+1}\) choices for \(f\), since \(v\) has depth \(t-b'\).
+
+Let \(y\) be the depth of the parent of \(g\). The last common ancestor of the two parents has depth \(i=x+y+1-d-z\). Two candidates for \(g\) with parent depths \(y_1\le y_2\) have a common ancestor at depth \(i_1=x+y_1+1-d-z\). Their closure thus has size at most \(d+z+y_2-x\). Across all depths \(y<x-z\), at most one candidate has the prescribed label, by G. For each \(y\ge x-z\), group candidates by their ancestor at depth \(i+1+y-x+z\). Within each group closures have size at most \(d-1\), so there is at most one matching candidate. If this depth exceeds \(y\), simply count all outgoing edges at depth \(y\) of the parents in question. Either way there are at most \(2^{1+y-x+z}\) possibilities. Including the earlier one and summing gives fewer than \(2^{2+j+z}\).
+
+A matching old edge for \(p\) must have its parent at most \(c=4-b'-z\) steps below \(P_p\cup U\). This set has \(N=d+z+b'\) vertices and \(N+1\) boundary edges, giving at most \(2[N+(N+1)(2^c-1)]<2^{c+1}(d+5)\) choices. The three general bounds multiply to \(2^8(d+5)\) per triple. There are 35 triples, which proves the bound.
+
+\subsection*{6.2 Random permutations in the large groups}
+
+Sample the initial distinct labels of Section 5 uniformly without replacement from the palette. Through parent depth \(t=a+1\), use the lists of Section 5 with \(P\) in place of \(m\). For the first batch treat the left and right lists as separate groups. In each subsequent ball all its new positions form one group. For odd \(d\) the centre depths are \(0,2,4\), and for even \(d\) they are \(1,3\). At \(s=4\) use labels absent from the ball. Process groups successively. The current list may depend on earlier choices but is fixed before arranging this group. Its length is \(w\ge A/4\), and it has no duplicate. Arbitrary permutations preserve G and the required numbers of equal pairs of closure size \(d\).
+
+There are \(2+4+16\) groups for odd \(d\), and \(4+8\) for even \(d\). Including the initial part, each label has at most 23 occurrences so far. Any older occurrence \(e\) of a current label \(X\) has parent depth \(v_e\ge a-2\). All edges of smaller parent depth lie in the cores of the first two batches and among the old edges at \(s=4\). For occurrences outside the current group,
+\[
+ \sum_{e:\,\text{old label }X}2^{t-v_e}\le39.
+\]
+The initial part contributes at most 8. In the odd case the other contributions are bounded by \(2\cdot4,4\cdot2,15\) respectively, since the current group itself is excluded. In the even case use \(4\cdot2,8\).
+
+Fix any arrangement in the current group, temporarily allowing violations of S. Fix a position \(p\) with label \(X\) and consider exchanging it with a distinct position \(q\) with label \(Y\). At most
+\[
+ D_1=D_0+40\cdot5\cdot2^7+2^5
+\]
+choices of \(q\) leave a violation involving one or both exchanged positions as members of the two equal pairs. To see this, consider three cases.
+
+\textbf{Only the new \(p\).} Section 6.1 bounds the choices for \(Y\) by \(D_0\), and each determines \(q\). All other edges in the two pairs are unchanged, so the arrangement before the exchange, with \(p\) removed, suffices for this count.
+
+\textbf{Only the new \(q\).} The witness contains an old \(X\)-edge \(e\) and an old equal pair \(f,g\). If \(q\) belongs to both pairs, take the other two edges as \(f,g\). By G after the exchange, the parents of \(e,q\) have last common ancestor of depth at most \(2t-d+1\le4\). The ancestors four steps above their parents have depths greater than 4 and are incomparable. They both belong to the closure \(U\) of \(f,g\), as at most four vertices of the witness lie outside \(U\).
+
+Write \(b'=|P_e\setminus U|\). The corresponding missing part of \(P_q\) has at most \(4-b'\) vertices, since the parts are disjoint. Name \(f,g\) so their parents are on the sides of \(e,q\), respectively. Given \(e,b'\), the parent of \(f\) is below or at the ancestor \(b'\) steps above the parent of \(e\), giving fewer than \(2^{t-v_e+b'+2}\) choices for \(f\). For fixed \(f\) there is at most one possible \(g\), as proved below. The parent of \(q\) shares its ancestor at depth \(t-(4-b')\) with that of \(g\), giving at most \(2^{5-b'}\) choices. Multiplication and summation over \(e,b'\) yield the middle term of \(D_1\), using five choices for \(b'\) and rounding 39 up to 40.
+
+To justify uniqueness of \(g\), let the ball centre have depth \(s=2t-d+1\le4\). We have \(t-(4-b')>s\). All candidates for \(g\) lie under this centre, since each shares the indicated ancestor with the corresponding \(q\). Two candidates would have the same label as \(f\) and closure size at most \(2t-s+1=d\). By G equality would be necessary. Their parents would both have depth \(t\), with the centre as last common ancestor. In the first batch all the corresponding \(q\)'s are on the same side of the centre and so are their candidates, which excludes equality. In the other batches all new positions of this ball form one group and have distinct labels. This too gives a contradiction.
+
+\textbf{Both positions.} The new \(q\) matches an old \(X\)-edge \(e\), while \(p\) participates in another equal pair. The ancestor four steps above the parent of \(p\) must lie in the closure of \(q,e\). Before the swap \(p,e\) were equal-labelled, so by G that ancestor cannot be on the path towards \(e\). It is therefore on the path to the parent of \(q\), leaving at most \(2^5\) choices.
+
+At \(d=43,44\) we have \(A=2^{22}\), \(D_0\le439040\) and \(D_1+3d+1\le464805\), both below \(A/8\). When \(d\) increases by two, each left side grows by a factor smaller than two. If the current group violates S, some participating position \(p\) is in this group because all earlier groups satisfy S. A swap avoiding all three cases strictly decreases the number of violating pairs of equal pairs. Thus a valid permutation exists.
+
+Choose uniformly among all valid permutations. Even after prescribing up to \(3d\) positions in this group, conditional on a positive-probability event of this kind, any other position has any given value with probability at most
+\[
+ (w-D_1-3d-1)^{-1}\le8/A. \tag{3}
+\]
+Indeed, from each valid permutation putting that value at the given position, at least the denominator's number of admissible exchanges preserve all prescriptions. The resulting permutations are distinct because the new position of that value identifies the exchange and recovers the original permutation.
+
+\subsection*{6.3 Later levels and reserve labels}
+
+For \(a+2\le t\le d-1\), the balls have \(s\ge6,\ N_s\le A-2\) in the odd case and \(s\ge5,\ N_s\le7A/4-2\) in the even case. At each position exclude every label already used in its ball. At least \(A/4\) choices remain. This preserves G without adding equal pairs of closure size \(d\). For \(d\le t\le d+3\), all closures involving the new position already exceed \(d\), so first exclude only labels on the ancestor path. In both ranges, additionally exclude the at most \(D_0\) choices forbidden by S. Choose uniformly from the remaining at least \(A/8\) labels. The conditional probability of any one label given all earlier choices is at most \(8/A\).
+
+From parent depth \(d+4\) through \(3d-1\), choose uniformly from the palette outside the current path. Neither G nor S nor the number of pairs of closure size \(d\) can change at these depths. The probability bound \(8/A\) persists.
+
+Independently at each edge of depth \(3d+1\), conditional on the ordinary levels, sample an ordered block of \(d\) distinct labels uniformly from the palette outside the \(3d\) labels on the path to its parent. The edge itself uses the first item of the block. If an ordinary prefix avoids \(D\) and the next block is disjoint from \(D\), a fixed subtree below this edge can realise \(D\).
+
+Indeed, keep the remaining \(d-1\) block labels as reserves. List all unused labels outside the block, including any labels outside the palette, in fixed order. The list has length \(b'=m-4d\) and the remaining depth is \(b'-1\). At each step the two children use the first listed item and the next reserve, respectively. Both choices discard the first listed item. Once reserves are exhausted, the two choices become the endpoints of the remaining list and only the chosen item is removed. To realise \(D\), use a reserve exactly when the first listed item belongs to \(D\). The first \(b'-1\) items include at least \(d-1\) members of \(D\), so the reserves suffice until just one target item remains to be left in the list. The endpoint rule can leave any single specified item. The subtree itself is fixed independently of the target.
+
+\section*{7. Excluding all larger failures}
+
+For the moment, regard a block edge as closed whenever its block meets \(D\). If no open block can be reached, the reachable vertices form a shape \(W\) above the block edges. Every ordinary boundary label belongs to \(D\) and every boundary block meets \(D\). Call a shape \emph{blockable} if its boundary can be closed in this way by at most \(d\) labels, with no condition on its internal edges. All ordinary and block labels belong to the palette, so a blocking set can be extended to some \(d\)-set from the palette.
+
+Shapes with \(d+1\le h=|W|\le d+4\) have only ordinary boundary edges. By S the boundary has at least \(h>d\) distinct labels. For \(d+5\le h\le d+7\), delete terminal vertices of the shape one by one until \(d+4\) remain. At least \(h+1-2(h-d-4)=2d+9-h\ge d+2\) original boundary edges remain on the boundary. By S they carry at least \(d+1\) labels. This excludes the next three sizes as well.
+
+\textbf{The range \(d+8\le h\le3d\).} All boundary edges are ordinary. The number of shapes is the Catalan number \(\binom{2h}{h}/(h+1)\), by splitting at the root. It is at most \(4^h/(h+1)^{3/2}\), since \(\binom{2h}{h}\le4^h/\sqrt{h+1}\) by induction.
+
+Fix a shape. At least \(e=h+1-d\ge9\) boundary positions must repeat an earlier value for the shape to be blockable. No such later position lies in the initial all-distinct part. In each permutation group reveal the boundary positions first in fixed order. This conditions on at most \(3d\) earlier positions in the group. Then reveal the full group before generating the next one. For later ordinary positions reveal all earlier labels. Specify \(e\) pairs of positions with distinct later positions and require equality on each pair. The probability of each specification is at most \((8/A)^e\) by successive conditioning. There are at most \(\binom{h+1}{2}^e/e!\) choices of pairs. The union bound gives \(\sum_{e=9}^{2d+1}Q_e\), where \(h=d+e-1\) and
+\[
+ Q_e=\frac{4^h}{(h+1)^{3/2}}\,
+ \frac{[(8/A)\binom{h+1}{2}]^e}{e!}.
+\]
+For \(9\le e\le2d\), using \(h\le3d-1\) and \((1+2/h)^e\le\exp(2)<9\), we obtain
+\[
+ \frac{Q_{e+1}}{Q_e}\le
+ \frac{32}{A(e+1)}\binom{h+2}{2}
+ \left(1+\frac2h\right)^e\le \frac{200d^2}A .
+\]
+At \(d=44\), \(Q_9<0.868\) and the ratio bound is below \(0.093\). For odd \(d\) use the next even value with the same \(A\). As \(d\) increases by two the first term grows by a factor at most \(16(1+2/d)^{18}/2^9<1\), and the ratio bound decreases. Thus the sum is below \(0.868/(1-0.093)<0.96\).
+
+\textbf{The range \(h\ge3d+1\).} Fix the shape and a \(d\)-set of palette labels. In the initial all-distinct part, more than \(d\) boundary positions cannot all hit the set. Otherwise expose just those positions first, each with conditional hit probability at most \(d/(P-d)\), then the rest. For each permutation group use the same argument and (3). Use \(8d/A\) for later ordinary edges and \(d^2/(P-3d)\) for blocks. All are at most \(d^2/A\), as \(P\ge3A/2-2\). Put \(\eta=4d^2/A\). Using \(\binom Pd\le(3P/d)^d\le(9A/d)^d\), and at most \(4^h\) shapes of size \(h\), we obtain
+\[
+ \binom Pd\,\frac{\eta^{3d+2}}{4(1-\eta)}
+ \le\frac{1}{4(1-\eta)}\left(\frac{576d^5}{A^2}\right)^d <0.01 .
+\]
+At \(d=44\), \(\eta<0.002\) and \(576d^5/A^2<0.006\). The same parity comparison and two-step decrease apply.
+
+Together the two probabilities are below one. Choose a single prefix with its blocks for which neither event occurs. If a \(d\)-set cannot reach an open block, its reachable shape has at most \(d\) vertices. Its boundary consists entirely of ordinary edges, so this is a genuine failure. Every other \(d\)-set is realised by the fixed subtrees of Section 6.3. By G, S and the counts in Section 5, the number of failures is exactly \(\binom m{d-2}+E_d(m)\). This proves Theorem 2.
+
+The construction is finite. One can enumerate the permitted prefixes and blocks and test the stated boundary condition, or sample until it holds. No efficiency claim is needed for this existence argument.
+
+\clearpage
+\section*{8. Eight omitted labels}
+
+\textbf{Theorem 3.} For all \(m\ge8\),
+\[
+ F(m,8)=
+ \begin{cases}
+  2^{m-8}, &m\le30,\\
+  \binom m8-\binom m6-2(46-m)_+-4(34-m)_+-8(38-m)_+, &m\ge31.
+ \end{cases}
+\]
+The upper bounds follow from the leaf count and Theorem 1. The proof of attainment uses finite certificates. We specify every operation needed to check them. Fix the root label \(m\) and identify the remaining labels with \(0,\ldots,m-1\).
+
+\subsection*{8.1 The three full trees}
+Read the files in the table below in breadth-first order, one unsigned byte per vertex, including the root. Index the root by 1 and the children of \(i\) by \(2i,2i+1\). Start with all \(m\) edge labels available. On each downward step check that the label is available, remove it and pass a copy of the remaining set to each child. Mark the resulting eight-subset at a leaf. Counting the marked subsets gives the final column.
+\begin{center}
+\begin{tabular}{rlrr}
+\toprule
+\(m\)& Certificate & Leaves & Distinct outputs\\
+\midrule
+30&\texttt{eight\_30.bin}&4,194,304&4,194,304\\
+31&\texttt{eight\_31.bin}&8,388,608&7,152,346\\
+32&\texttt{eight\_free\_32.bin}&16,777,216&9,612,024\\
+\bottomrule
+\end{tabular}
+\end{center}
+In the first tree take any subtree rooted at depth \(30-m\) and discard the labels of the common prefix. This gives full leaf count at all \(8\le m<30\). The other two entries attain the second bound of the theorem. Only the last tree is needed for the next steps.
+
+\subsection*{8.2 Preserving all old outputs}
+Call the \(2^{20}\) vertices of depth 20 the blocks. Index them from 0 in left-to-right order. For \(32\le m\le46\) the first seven edge levels come from the corresponding 255-byte file \texttt{lift\_free\_}\(m\)\texttt{.bin}. Levels 8 through 20 stay as in the tree for 32. Write \(S_m(p)\) for the twenty labels above block \(p\), excluding the root label. Direct inspection checks that the prefix at 32 agrees with the seed, that \(|S_m(p)|=20\), and that
+\[
+ S_{m+1}(p)\subseteq S_m(p)\cup\{t\},\qquad t=m .
+\]
+Replace the root label by \(m+1\). Let \(y_p\) be the unique element of \((S_m(p)\cup\{t\})\setminus S_{m+1}(p)\). The old suffix uses neither \(y_p\) nor any label in the new prefix. Keep one designated leaf for each old output \(D\), initially its leftmost occurrence. We use two kinds of blocks.
+
+\textbf{Ordinary block.} Keep the suffix. At each old leaf attach a left child labelled \(y_p\), preserving its old output. The right child at a designated leaf can realise any prescribed \(X\ne D\) of size eight contained in \(D\cup\{y_p\}\). Use the unique element outside \(X\) in this nine-set. Give any unused right child the same label as the left child.
+
+\textbf{Reserved block.} Immediately below depth 20 insert a left edge labelled \(y_p\), and copy the entire old suffix below it. This preserves every old output in the block. Use the right branch for one new eight-set \(X\) disjoint from \(S_{m+1}(p)\). Take all labels outside \(X\cup S_{m+1}(p)\) in increasing order, starting with that right edge and continuing left. There are exactly \(m+1-8-20\) such labels. Elsewhere on this branch take the least unused label at each step.
+
+All designated leaves persist at their respective block indices. Each new output gets the leaf just specified. Keeping only the block index for each output suffices for all subsequent choices. The actual paths can be recovered by inserting the specified bits at each step.
+
+
+\subsection*{8.3 The fourteen certificates}
+At the step from \(m\) to \(m+1\) use \texttt{step}\((m+1)\)\texttt{.txt}. Represent a subset by its integer mask with bit \(a\) representing label \(a\). In all explicit assignments require the target to be a previously unrecorded eight-set in the new alphabet.
+
+\textbf{G.} A record \texttt{G X p} reserves decimal block \(p\) for hexadecimal target \(X\). Verify disjointness from the new prefix and allow just one such record per block.
+
+\textbf{D.} A record \texttt{D X D} prescribes a right child for hexadecimal \(X\) at the leaf formerly designated for hexadecimal \(D\). Check the ordinary-block conditions, including that this donor was present before the step, and that its right child is still unused.
+
+\textbf{Completion.} Scan all seven-sets \(E\) of the old alphabet by increasing mask. If \(E\cup\{t\}\) is unrecorded, test labels \(a\) once in cyclic order modulo \(m\) starting at
+\[
+ \left\lfloor \frac{(11400714819323198485\,E)\bmod 2^{64}}{2^{58}}\right\rfloor\bmod m .
+\]
+Take the first \(a\notin E\) for which \(D=E\cup\{a\}\) is an available old donor in an ordinary block with \(y_p=t\). Its right child, labelled \(a\), realises \(E\cup\{t\}\). If none qualifies, skip this target. This deterministic order carries no probabilistic assumption.
+
+\begin{center}
+\small
+\begin{tabular}{rrrrr}
+\toprule
+New \(m\)& G & D & Completion & Total outputs\\
+\midrule
+32&0&0&0&9,612,024\\
+33&22&1,759&3,162,713&12,776,518\\
+34&30&1,798&4,032,898&16,811,244\\
+35&62&1,872&5,099,436&21,912,614\\
+36&59&1,190&6,398,649&28,312,512\\
+37&91&1,364&7,969,243&36,283,210\\
+38&100&1,786&9,857,699&46,142,795\\
+39&0&1,115&12,117,201&58,261,111\\
+40&19&1,590&14,803,573&73,066,293\\
+41&0&1,309&17,984,245&91,051,847\\
+42&0&1,659&21,730,885&112,784,391\\
+43&4&1,528&26,126,130&138,912,053\\
+44&1&1,518&31,259,999&170,173,571\\
+45&0&1,697&37,232,865&207,408,133\\
+46&2&1,771&44,156,090&251,565,996\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The checks above certify the table by induction. It suffices that the total reaches the upper bound, without any inference from the failure of an individual search. The verifier uses the rank \(\sum_{i=1}^8\binom{b_i}{i}\) of an eight-set \(b_1<\cdots<b_8\) in increasing mask order. This counts all smaller masks by their highest differing bit. The 390 reserved blocks and 21,956 prescribed donor records leave 241,931,626 new outputs to the completion rule.
+
+\subsection*{8.4 All larger alphabets}
+The fixed seven-level prefix at 46 blocks precisely \(\binom{46}{j-2}\) of the \(j\)-sets for \(0\le j\le8\). This can be checked by choosing a surviving path and splitting a blocking set according to its least still-eligible label on that path. Exclude earlier choices in that branch. When all paths are hit, count completions from the still-eligible labels by a single binomial coefficient. The nine counts are
+\[
+ (0,0,1,46,1035,15180,163185,1370754,9366819).
+\]
+The full tree at 46 therefore realises every eight-set that can pass this prefix.
+
+Keep the prefix fixed. Suppose the same property holds at \(m\ge46\). Append label \(t=m\) as a first child at every leaf to preserve old outputs. Join each old seven-set \(E\) that can pass the prefix to all realised old eight-sets \(D\supset E\). One prefix avoiding \(E\) gives at least \(m-14\ge8\) extensions, whereas right degrees are at most eight. Counting edges gives Hall's condition for every subset of the left side. For each matched pair append the sole element of \(D\setminus E\) as a second child at the designated leaf of \(D\). This realises \(E\cup\{t\}\). Unused positions can take \(t\). The property persists, and the failure count is
+\[
+ \sum_{j=0}^8\binom{46}{j-2}\binom{m-46}{8-j}=\binom m6 .
+\]
+This proves Theorem 3. Verification in the \texttt{transition} directory requires Python 3.10 or later with assertions enabled and JDK 21. It uses only integer checks and no search software.
+\begin{verbatim}
+python -B eight_check.py
+python -B lift_prefix.py
+javac -encoding UTF-8 Replay.java
+java -Xmx2200m Replay
+\end{verbatim}
+
+
+\section*{9. A uniform expression and an optimal tree}
+
+\textbf{Theorem 4.} There is an expression of fixed length for \(M(n,r)\) using arithmetic, integer powers, floors and logarithms. The same expression gives the multiplicities of all arcs of a pruned optimal tree. The length bound counts operations on integers of unrestricted size. It makes no assertion of constant bit complexity.
+
+We give the expression first as a sum of local terms and remove the input-dependent sums in Section 10. Suppose \(1\le k\le m\), as \(k=0\) simply gives one root and answer 1. Reuse letters locally in this section. Let \(H=2^m\), and use coordinates \((j,s)\) for \(0\le j\le k\), \(0\le s<H\), where \(s\) is a mask of used labels. We even include masks of the wrong size to work with rectangular index ranges. Set
+\[
+ N=2^k-1+H,\quad R=3N+1,\quad b=(1+H+kH(m+m^2))^N+1.
+\]
+For witness recovery take \((p,\epsilon)=(mH,1)\). To omit the witness take \((0,0)\). Define
+\[
+ u=R^p,\quad w_{j,s}=R^{p+1+jH+s},\quad
+ c_{s,a}=\epsilon R^{ms+a},\quad
+ J=R^{p+1+kH}\frac{R^H-1}{R-1}-R^{p+1}.
+\]
+For \(j<k\), sum over the unused labels \(a\) in the mask \(s\), putting
+\[
+ L_{j,s}=\sum_{a\notin s} b^{w_{j+1,s+2^a}+c_{s,a}+u{\bf1}_{j+1=k}},\qquad
+ A=1+\sum_{s=0}^{H-1} b^{w_{k,s}}
+ +\sum_{j=0}^{k-1}\sum_{s=0}^{H-1}\frac{L_{j,s}+L_{j,s}^2}{b^{w_{j,s}}}.
+\]
+Each nonzero summand in an \(L\) uses a higher coordinate than the current one, so all quotients after expansion are integers. Our formula is
+\[
+ \boxed{\quad W=\lfloor A^N/b^J\rfloor\bmod b^{Ru},\quad
+ Z=\lfloor\log_b W\rfloor,\quad M(n,r)=\lfloor Z/u\rfloor .\quad}\tag{4}
+\]
+When recording a witness, the number of arcs labelled \(a\) from mask \(s\) is
+\[
+ f_{s,a}=\lfloor Z/R^{ms+a}\rfloor\bmod R.\tag{5}
+\]
+Here and below \(x\bmod y=x-y\lfloor x/y\rfloor\).
+
+\subsection*{9.1 Why the power imposes exactly the required conditions}
+
+Select one leaf per distinct path set, retaining only the union of these paths. Each retained internal vertex sends one or two arcs. A single arc can always be put on the left, and the two arcs of a binary vertex may use the same label. Each term of \(A\) describes an empty operation, a dummy terminal record, or the outgoing arcs of one vertex. Read \(b\) first as a formal variable. The power \(A^N\) expands into fewer than \(b\) monomials counted with multiplicity, so evaluation at \(b\) causes no carries between coefficients.
+
+The exponent in each monomial is a sum of high positions \(w_{j,s}\) with signed coefficients, plus a nonnegative part below \(Ru\). The coefficient at a nonterminal coordinate is the incoming arc count minus the number of operations at that vertex type. At a terminal coordinate it is the incoming count plus the number of dummy records. The low part counts arcs entering the terminal level in units of \(u\), and optionally the arc multiplicities in the lower base-\(R\) positions. Each count is at most \(2N<R\), hence the low part fits.
+Taking exponents in \([J,J+Ru)\) forces net value \(-1\) at the root \((0,0)\), zero at every other nonterminal, and 1 at each terminal. Indeed, \(J\) is exactly this signed sum of high positions. Subtract the target and divide the high part by \(Ru\). Each difference coefficient has absolute value below \(R\). Repeated reduction modulo \(R\) shows that a vanishing sum of these coefficients times consecutive powers forces each coefficient to vanish. By depth induction, only masks with exactly \(j\) bits can receive arcs at depth \(j\). Thus storing the arc multiplicity by mask alone is unambiguous. The artificial terminal coordinates each take one dummy.
+
+\subsection*{9.2 Recovering a simultaneous realisation}
+
+Every pruned tree uses at most \(2^k-1\) vertex operations. Adding the unused terminal records takes at most \(H\) further operations. Pad to \(N\) with empty operations. This gives a term in the selected interval, in particular \(W>0\).
+
+Conversely, start with one root and process levels in order. Suppose there are \(v\) actual vertices of mask \(s\). The balance conditions give \(v\) operations there. Thus \(v\le\sum_a f_{s,a}\le2v\). Sort the outgoing labels with multiplicities, give each vertex a left child in left-to-right order and then distribute the rest as right children in the same order. The next level now has the specified incoming counts. The terminal conditions allow at most one arrival per mask. Fill every empty slot and its descendants with the least available label along the current path. This is possible since \(m\ge k\).
+
+The highest occupied position in the selected interval maximises the number of distinct selected terminal masks, with lower digits breaking ties among witnesses. The preceding two implications show that the resulting number is exactly \(M\), proving (4) and (5). In particular completion cannot produce an additional distinct set at the optimum. This use of large bases to separate integer coefficients is a form of Kronecker substitution [2].
+
+
+\section*{10. Fixed-length evaluation}
+
+Here are explicit substitutions to remove all data-dependent sums from (4). The general technique for counting zeros by binary weight and separating the variables has precedents in Mazzanti, Marchenkov and Prunescu--Sauras-Altuzarra [3--5]. We include the details and bounds to specify the particular expression unambiguously.
+
+\subsection*{10.1 Five fixed systems}
+
+Put \(Q=R^{p+1+(k+1)H}\) and \(T=b^{4Q}\). Write \(\mathcal Z\) for the arithmetic substitution in Section 10.2, which returns the number of solutions in the integer box \(0\le x_i<T\). Each primed symbol is a separate variable in the box. Use \(\mathcal Z\) once for the terminal contribution \(C_*\), with variables \(s,s',w,v,v'\) and equations
+\[
+ s+s'+1=H,\quad w=R^{p+1+kH+s},\quad v+v'+1=b^w.
+\]
+Use it four more times for \(C_{\ell,\delta}\), with constants \(\ell=1,2\) and \(\delta=0,1\). In each case require
+\[
+ s+s'+1=H,\qquad w=R^{p+1+jH+s}.
+\]
+If \(\delta=0\) impose \(j+j'+2=k\). For \(\delta=1\) impose \(j+1=k\) and omit \(j'\). For each of the one or two indices \(i=1,\ldots,\ell\), impose
+\[
+ \begin{aligned}
+ a_i+a'_i+1&=m,& z_i&=2^{a_i},\\
+ s&=2h_i z_i+l_i,& l_i+l'_i+1&=z_i,\\
+ w_i&=R^{p+1+H+jH+s+z_i},& c_i&=\epsilon R^{ms+a_i}.
+ \end{aligned}
+\]
+Finally impose \(y+w=\sum_{i=1}^{\ell}(w_i+c_i+\delta u)\) and \(v+v'+1=b^y\). Then
+\[
+ A=1+C_*+C_{1,0}+C_{1,1}+C_{2,0}+C_{2,1}. \tag{6}
+\]
+Indeed, the quotient and remainder conditions say exactly that bit \(a_i\) is zero in \(s\). For fixed legal choices of \(j,s,a_i\), all auxiliary variables except the final pair are unique. The bit test ensures \(s+z_i<H\). Each \(w_i>w\) and each of \(w_i,w,c_i,u\) is at most \(Q/R\), so \(0<y<4Q\). All intermediate variables are within the box. The final pair contributes exactly \(b^y\) solutions there. The terminal case works identically with exponent \(w\). Thus (6) counts the powers with exactly their intended weights. The use of a common large box does not relax any original bound.
+
+\subsection*{10.2 The arithmetic substitution}
+
+For any one of the five systems let \(t\le24\) be its number of variables. Form the sum \(F\) of squared differences of the two sides of each equation. Expand once by the distributive law, for example replacing \(R^{p+1+jH+s}\) by \(R^{p+1}(R^H)^jR^s\). This gives a fixed number of terms of the form
+\[
+ F(x)=\sum_\nu d_\nu\prod_{i=1}^t x_i^{\alpha_{\nu i}}a_{\nu i}^{x_i},
+ \quad 0\le\alpha_{\nu i}\le4,\quad a_{\nu i}\ge1 .
+\]
+The coefficients are signed integers. Repeated terms may be kept separately. Take \(0^0=1\) and set
+\[
+ h=1+\sum_\nu d_\nu^2\prod_i T^{\alpha_{\nu i}}a_{\nu i}^T,\qquad D=2^{2h}.
+\]
+Thus \(0\le F<h<2^h\), using \(|d_\nu|\le d_\nu^2\). For \(z>1\) put
+\[
+ \begin{aligned}
+ L_0(z)&=(z-1)^{-1},& L_1(z)&=-z/(z-1)^2,\\
+ L_2(z)&=z(z+1)/(z-1)^3,&
+ L_3(z)&=-z(z^2+4z+1)/(z-1)^4,\\
+ L_4(z)&=\frac{z(z^3+11z^2+11z+1)}{(z-1)^5}.&&
+ \end{aligned}
+\]
+Use the five rational expressions
+\[
+ G_j(z)=z^T\sum_{i=0}^j\binom ji T^{j-i}L_i(z)-L_j(z),\qquad 0\le j\le4 .
+\]
+Applying \(z\,d/dz\) to the geometric sum \(j\) times proves \(G_j(z)=\sum_{x=0}^{T-1}x^jz^x\). The arithmetic substitution is
+\[
+ Y=(2^h-1)\sum_\nu d_\nu\prod_{i=1}^t
+ G_{\alpha_{\nu i}}\big(a_{\nu i}D^{T^{i-1}}\big),\qquad
+ \mathcal Z=T^t-\operatorname{wt}_2(Y)/h. \tag{7}
+\]
+Here \(\operatorname{wt}_2\) counts binary ones. On expanding the geometric sums, the digit in base \(D\) at index \(\sum_i x_iT^{i-1}\) is \((2^h-1)F(x)\). These digits are nonnegative and below \(D\). A zero gives a zero digit. Each positive value gives
+\[
+ (2^h-1)F=(F-1)2^h+(2^h-F),
+\]
+whose two halves of \(h\) bits are complementary. Thus every nonzero digit has weight \(h\), proving (7).
+
+\subsection*{10.3 Removing the binary weight}
+
+Let \(c=2^{2Y}\), \(X=c+1\) and \(a=\lfloor(1+X)^{2Y}/X^Y\rfloor\bmod X\). This extracts the central binomial coefficient \(\binom{2Y}{Y}\), as no coefficient reaches \(X\). With \(B=a+1\) put
+\[
+ g=\left\lfloor
+ \frac{(B^{ac}-1)(B^{a(c+1)}-1)}
+ {B^{ac}(B^c-1)(B^a-1)}
+ \right\rfloor\bmod B,\qquad
+ \operatorname{wt}_2(Y)=\log_2 g . \tag{8}
+\]
+The product of two geometric series has coefficients at most \(a\). Its term at exponent \(ac\) counts \(ci+aj=ac\), \(0\le i<a,\ 0\le j\le c\). Exactly the multiples of \(a/\gcd(a,c)\) in this interval qualify for \(i\), giving \(g=\gcd(a,c)\). Summing the binary digits separately in \(\sum_{j\ge1}\lfloor s/2^j\rfloor\) yields \(v_2(s!)=s-\operatorname{wt}_2(s)\). Consequently \(v_2(a)=\operatorname{wt}_2(Y)\le2Y\), proving (8), including \(Y=0\).
+
+The sums and products used to define (6)--(8) have fixed index ranges independent of the input. The longer sums in their proofs are unnecessary in evaluation. Together with (4) and (5) this proves Theorem 4. The result gives a fixed arithmetic expression even where a short binomial transition formula remains unknown. The compressed recurrence of Part I has much smaller bit costs. Explicitly printing a tree still requires time proportional at least to its number of vertices.
+
+
+\section*{Sources and scope}
+
+[1] Nizbel99, \href{https://math.stackexchange.com/questions/2795835/}{Counting the labellings of paths in perfect binary trees}, Mathematics Stack Exchange, 2018. The comment by pancho gives the elementary counting bound. For example \(M(7,5)=14\), below that bound of 15. See Part I for an explicit tree. The related \href{https://mathoverflow.net/questions/168099/}{MathOverflow question 168099} concerns monotone hypercube embeddings. It permits several new coordinates per edge and requires injectivity at all vertices. The \href{https://github.com/lefttosolve2/open-math-agents/pull/260662}{posted notes on that problem} also use the first split as a hitting-set obstruction.
+
+[2] D. Harvey, \href{https://arxiv.org/abs/0712.4046}{Faster polynomial multiplication via multipoint Kronecker substitution}, Sections 1, 2.1 and 3.1. See the discussion of coefficient packing and recovery.
+
+[3] S. Mazzanti, Plain Bases for Classes of Primitive Recursive Functions, \emph{Mathematical Logic Quarterly} 48 (2002), 93--104. The connection to counting zeros is cited via [5].
+
+[4] S. S. Marchenkov, \href{https://www.mathnet.ru/php/archive.phtml?wshow=paper&jrnid=da&paperid=10&option_lang=eng}{Russian original, Section 5}, Lemmas 6 and 7 and Theorem 2, 2006. \href{https://doi.org/10.1134/S1990478907030106}{English translation}. The binary blocks in (7) use the complementary convention.
+
+[5] M. Prunescu and L. Sauras-Altuzarra, \href{https://arxiv.org/abs/2407.12928}{On the representation of number-theoretic functions by arithmetic terms}, Sections 2--3, especially Lemmas 3.1--3.3.
+
+\textbf{Contributions and data.} BBmmo-code set the research goal, requested a complete solution and verification, and made the publication decision. GPT, via OpenAI Codex, developed the proofs, wrote the code and manuscript, and ran internal checks. We make no claim of priority or external peer review. The original text and certificates are licensed under \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}. No separate software licence is granted. See the \href{https://github.com/BBmmo-code/Diderot-verification/tree/main/pathsets}{verification files}. For correspondence, use \href{https://github.com/BBmmo-code/Diderot-verification/issues}{repository issues}.
+\end{document}
