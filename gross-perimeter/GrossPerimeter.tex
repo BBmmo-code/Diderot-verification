@@ -1,0 +1,246 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=26mm,right=26mm,top=24mm,bottom=25mm,footskip=13mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,xcolor,hyperref}
+\definecolor{ink}{HTML}{153652}
+\definecolor{teal}{HTML}{006A68}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,citecolor=teal,
+pdfauthor={BBmmo-code (human) and GPT (AI, via OpenAI Codex)},
+pdftitle={A quantile interpolation proof of finite conformal perimeter for the Gross embedding}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt minus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\raggedbottom
+\newcommand{\heading}[2]{\par{\sffamily\small\color{teal}GROSS EMBEDDING\hfill #1\par}
+\vspace{3pt}\hrule\vspace{12pt}{\color{ink}\Large\bfseries #2\par}\medskip}
+\newcommand{\lead}[1]{\par{\bfseries\color{ink}#1}\quad}
+\newcommand{\T}{\mathbb T}
+\newcommand{\D}{\mathbb D}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Lip}{\operatorname{Lip}}
+\newcommand{\Per}{\operatorname{Per}_c}
+\newcommand{\dif}{\,d}
+\begin{document}
+{\sffamily\small\color{teal}COMPLEX ANALYSIS \hfill PREPRINT \quad / \quad 28 DECEMBER 2026\par}
+\vspace{3pt}\hrule\vspace{13pt}
+{\fontsize{19}{23}\selectfont\bfseries\color{ink}
+A quantile interpolation proof of finite\\
+conformal perimeter for the Gross embedding\par}
+\vspace{6pt}
+{\large BBmmo-code \textit{(human)} \quad and \quad GPT \textit{(AI, via OpenAI Codex)}\par}
+\smallskip
+
+\lead{Abstract.} Boudabra asked whether the Gross embedding has finite conformal perimeter whenever some admissible embedding does. An earlier Lean proof by asieke answers this question affirmatively. We give another proof. We transfer Lipschitz bounds from large subsets of the circle to large sets of quantile ranks, then interpolate the folded quantile across the gaps of nested closed sets. On each gap the derivative of the difference of consecutive interpolants has integral zero. This cancellation yields a uniform perimeter bound by an elementary convolution estimate.
+
+\section*{\color{ink}1 \quad The problem and the earlier proof}
+Let $\mu$ be a nondegenerate, compactly supported probability measure on $\R$ of mean zero. An admissible embedding in the sense of \cite{B} is a proper simply connected domain $U$ containing $0$ with the prescribed real exit law $\mu$ for planar Brownian motion started at $0$. For a conformal map $f:\D\to U$ onto $U$ with $f(0)=0$ and $f'(0)>0$, write
+\[
+ P(f)=\sup_{0<r<1}\int_0^{2\pi}|f'(re^{i\theta})|\dif\theta=\Per(U),
+ \qquad m_c(\mu)=\inf_{U}\Per(U).
+\]
+The infimum is over admissible embeddings. Let $U_\mu^G$ denote the Gross domain \cite{G}.
+
+\lead{Theorem.} If $m_c(\mu)<\infty$, then $\Per(U_\mu^G)\le 600\,000\,m_c(\mu)$.
+In particular, the Gross perimeter is finite.
+
+This is the finiteness question in \cite[\S7]{B}. The factor is deliberately loose. The examples in \cite[\S4]{B} rule out a universal factor of one. We do not address sharpness, uniqueness or stability.
+
+\lead{Attribution.} The earlier formal proof \cite{A} states finiteness. Its intermediate estimates already imply a universal factor. In the notation of that source, lines 1905--1906 and 3716--3746 give, for the Gross map $g$ and any finite-perimeter witness $f$,
+\[
+ r\int_0^{2\pi}|g'(re^{i\theta})|\dif\theta\le (4C_*/\pi)P(f),
+\]
+where $C_*$ is the absolute constant \texttt{CC} of lines 1553--1557. Take $r\uparrow1$ by subharmonicity and then take the infimum. We claim no priority for this conclusion.
+
+Both arguments use an analytic square root, Lipschitz extension and cancellation. The earlier argument integrates over distribution-function angles and estimates reflected kernel differences (see \cite{A}, lines 1381--1408 and 1653--1740). Our proof instead constructs interpolants directly on the boundary and localizes cancellation to individual gaps.
+
+\clearpage
+\heading{BOUNDARY CONTROL}{2 \quad A large set on which the boundary is Lipschitz}
+Fix a witness $f$ with $P(f)<\infty$. Use $\T=\R/\mathbb Z$ with normalized length $dt$, distance $d$ in turns and $e(t)=\exp(2\pi it)$. Put
+\[
+ G(t)=\sup_{\substack{0\le\rho<1\\ d(s,t)<(1-\rho)/2}} |f'(\rho e(s))|,
+ \qquad B=\int_\T G(t)\dif t.
+\]
+The strict inequality makes $\{G>\lambda\}$ open. We first prove
+\begin{equation}
+ 0<B\le 216\,P(f)/(2\pi). \label{mass}
+\end{equation}
+
+\lead{A maximal estimate.} For $\psi\ge0$ in $L^2(\T)$ let $M\psi$ be the supremum of averages over centered arcs, including the whole circle. One has
+\[
+ |\{M\psi>\lambda\}|\le 3\|\psi\|_1/\lambda \qquad(\lambda>0).
+\]
+Indeed, cover a compact subset of this open set by finitely many witnessing arcs. Select a longest arc, discard all arcs meeting it and repeat. The selected arcs are disjoint and their concentric triples cover the original family, with triples capped at the full circle. Sum their lengths and use inner regularity. Applying this estimate to $\psi\mathbf1_{\{\psi>\lambda/2\}}$ at height $\lambda/2$ gives
+\[
+ \|M\psi\|_2^2=\int_0^\infty 2\lambda|\{M\psi>\lambda\}|\dif\lambda
+ \le 12\int_\T\int_0^{2\psi(t)}\psi(t)\dif\lambda\dif t
+ =24\|\psi\|_2^2.
+\]
+
+\lead{The square root.} Since $f'$ never vanishes, it has an analytic square root $h$ on $\D$. Parseval on concentric circles and monotone convergence give square-summable Taylor coefficients for $h$. Thus for the $L^2$ function $H$ with these Fourier coefficients and zero negative coefficients,
+\[
+ h(\rho e(s))=(P_\rho*H)(s),\quad
+ P_\rho(x)=\frac{1-\rho^2}{|1-\rho e(x)|^2},\quad
+ \|H\|_2^2=P(f)/(2\pi).
+\]
+Write $\epsilon=1-\rho$. For $d(s,t)<\epsilon/2$, monotonicity in distance gives
+\[
+ P_\rho(s-x)\le P_\rho\big((d(t,x)-\epsilon/2)_+\big).
+\]
+This majorant has integral at most $1+\epsilon P_\rho(0)\le3$, by splitting at distance $\epsilon/2$ and translating the two tails. Its superlevel sets are centered arcs. Integrating over levels therefore bounds $|h(\rho e(s))|$ by $3M(|H|)(t)$. Hence $G\le9(M(|H|))^2$, proving \eqref{mass}. Positivity follows from $f'(0)\ne0$.
+
+\lead{The trace.} On each arc $I$ the oscillation of $f(\rho e(\cdot))$ is at most $2\pi\int_I G$. This yields uniform equicontinuity. At every point where $G$ is finite, radial integration gives a limit. Finite nets in that dense set now give uniform convergence as $\rho\uparrow1$, so $f$ extends continuously to the closed disk. Write $u(t)=\operatorname{Re}f(e(t))$.
+
+For $s,t\in E_\lambda=\{G\le\lambda\}$ set $a=d(s,t)>0$. Move radially from both endpoints to radius $1-a$ and join by a short circular arc. Each radial leg costs at most $a\lambda$. Except at its midpoint the arc lies in the two defining cones, and costs at most $2\pi a\lambda$. Thus
+\begin{equation}
+ \Lip(u|_{E_\lambda})\le(2+2\pi)\lambda. \label{lip}
+\end{equation}
+
+\clearpage
+\heading{REARRANGEMENT}{3 \quad Transferring the bound to quantile ranks}
+The exit law is $\mu=u_*dt$ (see the appendix). Write $F(x)=\mu((-\infty,x])$,
+\[
+ Q(s)=\inf\{x:F(x)\ge s\}\quad(0<s\le1),\qquad Q(0)=\min_\T u.
+\]
+The support of $\mu$ is the full interval $u(\T)$, since every nonempty relatively open subinterval has nonempty open preimage. The monotone function $Q$ pushes uniform measure to $\mu$ by $Q(s)\le x\iff s\le F(x)$ for $s>0$. A jump, even at an endpoint, would omit an open subinterval of the support up to a null set. Thus $Q$ is continuous. Atoms give constant stretches.
+
+Put $p(t)=1-2d(t,0)$ and $q=Q\circ p$. The map $p$ is $2$-Lipschitz and sends $dt$ to uniform measure on $[0,1]$. With $\widehat q(n)=\int_\T q(t)e(-nt)\dif t$ we have $\widehat q(0)=0$. Evenness gives the Gross series in the following orientation.
+\begin{equation}
+ g(z)=2\sum_{n\ge1}\widehat q(n)z^n,\qquad
+ 2\widehat q(n)=\frac2\pi\int_0^\pi Q(1-\theta/\pi)\cos(n\theta)\dif\theta. \label{gross}
+\end{equation}
+By Gross's construction \cite{G}, $g$ is univalent with image $U_\mu^G$. Reversing the ranks replaces $z$ by $-z$ and preserves the perimeter. Here $g'(0)>0$ since $Q(1-\theta/\pi)$ is nonincreasing and nonconstant while $\cos\theta$ is strictly decreasing with mean zero on $[0,\pi]$. Indeed the product of their differences at two independent uniform angles is nonnegative and has positive expectation, equal to twice their covariance.
+
+\lead{Transfer lemma.} Suppose $E\subset\T$ is closed, $|E^c|=\delta$ and $\Lip(u|_E)\le L$ with $L>0$. There is a closed $A\subset\T$ with $|A^c|\le7\delta$ and $\Lip(q|_A)\le4L$.
+
+\begin{proof}
+For $\delta\ge1/4$ take $A=\varnothing$. Otherwise extend $u|_E$ to the $L$-Lipschitz function
+\[
+ v(t)=\inf_{s\in E}\{u(s)+L d(s,t)\}.
+\]
+For $\delta<a<b<1-\delta$, the sets $\{u\le Q(a)\}$ and $\{u\ge Q(b)\}$ have lengths at least $a$ and $1-b$, respectively. Both meet $E$, so the range of $v$ contains $[Q(a),Q(b)]$.
+
+Call $(a,b)$ bad if $Q(b)-Q(a)>2L(b-a)$, with the above restrictions on $a,b$. Let $J=(Q(a),Q(b))$. The open endpoints matter when $\mu$ has atoms. We have
+\[
+ |u^{-1}(J)|=F(Q(b)-)-F(Q(a))\le b-a,\qquad
+ |v^{-1}(J)|\ge |J|/L>2(b-a).
+\]
+Indeed $F(Q(b)-)\le b$ and $F(Q(a))\ge a$. For the second inequality, decompose $v^{-1}(J)$ into arcs. Their images cover $J$ and each image has length at most $L$ times its arc length.
+
+Thus $|v^{-1}(J)\setminus E|>b-a$. Disjoint bad intervals give disjoint open value intervals $J$ by monotonicity. Their total rank length is at most $\delta$. The same finite selection by longest intervals as in Section 2, applied to compact subsets of the union, bounds the entire bad union by $3\delta$.
+
+For $\delta>0$ remove this union from $[2\delta,1-2\delta]$. The closed remainder loses at most $7\delta$ of $[0,1]$. Any pair violating the $2L$ bound there could be moved slightly outwards by continuity, giving a bad interval containing both points, a contradiction. For $\delta=0$ no interior bad interval exists, and continuity includes the endpoints. Take the preimage of the retained ranks under $p$.
+\end{proof}
+
+\clearpage
+\heading{INTERPOLATION}{4 \quad Nested sets and cancellation on each gap}
+The transfer lemma gives separate good sets at each height. They need not be nested. To get cancellation we need each interpolant to agree with all later ones on its own good set. We enforce this by taking intersections over higher levels.
+
+\lead{Choosing the levels.} Set $D=4(2+2\pi)$ and $\delta_j=|\{G>2^j\}|$ for integers $j$. By \eqref{lip} and the transfer lemma there are closed sets $A_j$ such that
+\[
+ |A_j^c|\le7\delta_j,\qquad \Lip(q|_{A_j})\le D2^j.
+\]
+Define $F_k=\bigcap_{j\ge k} A_j$ and choose $k_0$ with $28B\le 2^{k_0}<56B$. Then
+\[
+ F_k\subseteq F_{k+1},\qquad
+ |F_{k_0}^c|\le7\sum_{j\ge k_0} B\,2^{-j}\le\tfrac12.
+\]
+The total weighted length of the discarded arcs is finite. In fact, by nonnegative summation,
+\begin{align}
+ \sum_{k\ge k_0}2^k |F_k^c|
+ &\le7\sum_{j\ge k_0}\delta_j\sum_{k=k_0}^j 2^k
+ \le14\sum_{j\ge k_0} 2^j\delta_j \notag\\
+ &\le14\int_\T\sum_{2^j<G(t)}2^j\dif t\le28B. \label{packing}
+\end{align}
+
+\lead{Interpolating across the gaps.} For $k\ge k_0$ let $q_k=q$ on $F_k$. On each component arc of $F_k^c$, interpolate linearly in arclength between the endpoint values. This prescription works also across the cut at $0$ on the circle. Each slope has modulus at most $D2^k$, since the distance between endpoints is at most the length of the arc. In fact
+\[
+ \Lip(q_k)\le D2^k,\qquad \|q_k-q\|_\infty\le\omega_q(|F_k^c|),
+\]
+where $\omega_q$ is the modulus of continuity of $q$. For the first inequality, if a shortest arc meets $F_k$, cut at its first and last intersections. Use the slope bounds on the two outer pieces and the estimate on $A_k$ between the two intersections. An arc missing $F_k$ lies in one gap. For the second inequality, the interpolant is a convex combination of values at distance at most $|F_k^c|$ from the point in question. By \eqref{packing}, $q_k\to q$ uniformly.
+
+\lead{The increments.} Put $w_k=q_{k+1}-q_k$. This Lipschitz function vanishes on $F_k$. Thus $w_k'=0$ almost everywhere on $F_k$, as is seen at differentiability points that are density points of $F_k$. On each component $I$ of $F_k^c$ let $a_{k,I}=w_k'\mathbf1_I$. Absolute continuity and agreement at both endpoints give
+\begin{equation}
+ \int_\T a_{k,I}=0,\qquad
+ \|a_{k,I}\|_\infty\le 3D2^k,\qquad
+ w_k'=\sum_I a_{k,I}\quad\text{in }L^1(\T). \label{cancel}
+\end{equation}
+The series is absolutely summable in $L^1$ by disjointness. This is the local cancellation we use below. For related background on large-set Lipschitz estimates and Hardy--Sobolev spaces see \cite{KS}. We will only need a direct estimate for one kernel.
+
+\clearpage
+\heading{KERNEL ESTIMATE}{5 \quad Summing the increments}
+For $0<r<1$ use the periodic kernel
+\[
+ K_r(t)=2\sum_{n\ge1}r^n e(nt)=\frac{2re(t)}{1-re(t)}.
+\]
+\lead{Local estimate.} If $a$ is bounded, supported on an arc $I$ of length $0<\ell\le1/2$ and has integral zero, then uniformly in $r$,
+\begin{equation}
+ \|K_r*a\|_1\le C_0\,\ell\,\|a\|_\infty,\qquad C_0=2\sqrt2+\pi/2. \label{atom}
+\end{equation}
+Let $c$ be the center of $I$. On $d(t,c)<\ell$ use Cauchy--Schwarz and the Fourier multiplier bound $2$ to obtain a contribution at most
+\[
+ (2\ell)^{1/2}\,2\|a\|_2\le2\sqrt2\,\ell\,\|a\|_\infty.
+\]
+On the rest of the circle subtract $K_r(t-c)$ inside the convolution using $\int a=0$. For $x\ne0$ in $\T$,
+\[
+ |K_r'(x)|=\frac{4\pi r}{(1-r)^2+4r\sin^2(\pi x)}
+ \le\frac{\pi}{4d(x,0)^2}
+\]
+since $|\sin(\pi x)|\ge2d(x,0)$. The arc from $c$ to $s\in I$ stays at distance at least $d(t,c)/2$ from $t$. Thus
+\[
+ |(K_r*a)(t)|\le
+ \frac{\pi\|a\|_\infty}{d(t,c)^2}\int_I d(s,c)\dif s
+ =\frac{\pi\ell^2\|a\|_\infty}{4d(t,c)^2}.
+\]
+Integrating over both tails uses $2\int_\ell^{1/2}x^{-2}\dif x\le2/\ell$, proving \eqref{atom}.
+
+\lead{Conclusion of the proof.} By \eqref{cancel} and \eqref{atom} each increment contributes at most $3C_0D2^k|F_k^c|$. For the initial term use the multiplier bound on $L^2$. From \eqref{packing}, for $N\ge k_0$,
+\begin{align*}
+ \|K_r*q_N'\|_1
+ &\le 2\|q_{k_0}'\|_2+3C_0D\sum_{k=k_0}^{N-1}2^k|F_k^c|\\
+ &\le 2D2^{k_0}+84C_0DB\le D(112+84C_0)B.
+\end{align*}
+For fixed $r$ periodic integration by parts gives $K_r*q_N'=K_r'*q_N$, which converges uniformly to $K_r'*q$ since $K_r'$ is continuous. This avoids differentiating $q$. By \eqref{gross}, $K_r*q(t)=g(re(t))$, so \eqref{mass} yields
+\begin{align*}
+ r\int_0^{2\pi}|g'(re^{i\theta})|\dif\theta
+ &=\int_\T\left|\frac{d}{dt}g(re(t))\right|\dif t\\
+ &\le D(112+84C_0)\frac{216}{2\pi}P(f)<600\,000\,P(f).
+\end{align*}
+The last inequality follows from $3<\pi<22/7$ and $\sqrt2<3/2$. The circular means of $|g'|$ are nondecreasing by subharmonicity. Letting $r\uparrow1$ gives the bound for $P(g)$, and taking the infimum over $f$ proves the theorem. \hfill$\square$
+
+\clearpage
+\heading{EXIT LAW AND SOURCES}{Appendix \quad Why the boundary has the prescribed law}
+We include the exit-law argument to clarify the boundary hypotheses. Compare the proof of Theorem 3.11 in \cite{B}. No injectivity of the boundary trace is required.
+
+Let $Z$ be planar Brownian motion started at $0$, with exit time $\tau$ from $U=f(\D)$. Section 2 gives continuity of $f$ on $\overline{\D}$, so $U$ is bounded and $\tau$ is finite almost surely. For $0<r<1$ let $D_r=f(r\D)$ and $\tau_r$ be the first exit from $D_r$. We have $\overline{D_r}=f(r\overline{\D})\subset U$ and $Z_{\tau_r}\in\partial D_r$ almost surely.
+
+For an integer $m\ge1$ the real and imaginary parts of $\phi_m(z)=(f^{-1}(z))^m$ are harmonic in a neighborhood of $\overline{D_r}$. By the stopped harmonic martingale property (or It\^o's formula), $\phi_m(Z_{t\wedge\tau_r})$ is a bounded martingale. Letting $t\to\infty$ gives
+\[
+ \mathbb E\left[\left(\frac{f^{-1}(Z_{\tau_r})}{r}\right)^m\right]
+ =r^{-m}\phi_m(0)=0.
+\]
+The variable inside the power lies on the unit circle. These identities and their conjugates give all its nonconstant Fourier coefficients, so its law is uniform by density of trigonometric polynomials. In particular $Z_{\tau_r}$ has the law of $f(re(t))$ for uniform $t\in\T$.
+
+The domains $D_r$ increase to $U$. Each compact path segment strictly before $\tau$ lies in some $D_r$, so $\tau_r\uparrow\tau$. Path continuity and uniform convergence of the boundary values identify the law of $Z_\tau$ with that of $f(e(t))$. Taking real parts gives $\mu=u_*dt$.
+
+\begingroup
+\small
+\renewcommand{\refname}{\color{ink}References}
+\begin{thebibliography}{KS}
+\bibitem{B} Maher Boudabra.
+\emph{Beyond Area: Perimeter Optimization in the Planar Skorokhod Embedding Problem}.
+\href{https://arxiv.org/abs/2611.23461v1}{arXiv:2611.23461v1} (2026), especially Sections 1, 4 and 7.
+\bibitem{A} asieke. Lean proof for \texttt{arxiv-2611.23461}.
+\href{https://github.com/lefttosolve2/open-math-agents/pull/349946}{Left to Solve, open-math-agents, pull request 349946}, merged 24 December 2026.
+\href{https://github.com/lefttosolve2/open-math-agents/blob/02d1fd1f046e93cba050225d070c60bda1970f1c/proofs/arxiv-2611.23461.lean}{Source at commit \texttt{02d1fd1f04}}.
+The \href{https://lefttosolve.com/p/arxiv-2611.23461}{problem record} credits Claude Code assistance.
+\bibitem{G} Renan Gross. \emph{A conformal Skorokhod embedding}.
+\href{https://arxiv.org/abs/1905.00852}{arXiv:1905.00852} (2019).
+\bibitem{KS} Pekka Koskela and Eero Saksman.
+\emph{Pointwise characterizations of Hardy--Sobolev functions}.
+\href{https://arxiv.org/abs/math/0611901}{arXiv:math/0611901} (2006).
+\end{thebibliography}
+\lead{Contributions and status.} BBmmo-code directed the project and selected the problem. GPT, working through OpenAI Codex, developed this argument, prepared the manuscript and performed internal AI-assisted checks. This preprint has no external peer review or formal verification of its own. The Lean proof cited above belongs to the earlier work.
+
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}\hfill
+\href{https://github.com/BBmmo-code/Diderot-verification/issues}{Correspondence and corrections via GitHub Issues}
+\endgroup
+\end{document}
