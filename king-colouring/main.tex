@@ -1,0 +1,1415 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm,top=24mm,bottom=25mm,footskip=12mm,headheight=14pt,headsep=6mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr,hyperref}
+\definecolor{ink}{HTML}{153652}
+\definecolor{teal}{HTML}{006765}
+\definecolor{muted}{HTML}{495F72}
+\hypersetup{colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal,
+ pdftitle={A weighted three-quarter bound for King's hypergraph colouring problem},
+ pdfauthor={BBmmo-code and GPT (AI, via OpenAI Codex)},
+ pdfsubject={Partial results on MathOverflow 93972}}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{muted}BBmmo-code and GPT}
+\fancyhead[R]{\small\color{muted}Balanced block colourings}
+\fancyfoot[C]{\small\color{muted}\thepage}
+\renewcommand{\headrulewidth}{0.25pt}
+\setlength{\emergencystretch}{2em}
+\setlength{\parindent}{1.2em}
+\setlength{\parskip}{1.5pt}
+\raggedbottom
+\clubpenalty=9000
+\widowpenalty=9000
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{prop}[theorem]{Proposition}
+\newtheorem{cor}[theorem]{Corollary}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\ind}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\lead}[1]{\par\smallskip\noindent{\bfseries\color{ink}#1}\enspace}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\supp}{\href{https://github.com/BBmmo-code/Diderot-verification/tree/main/king-colouring}{supplementary files}}
+\newcommand{\bad}{\operatorname{bad}}
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{teal}COMBINATORICS \quad PREPRINT \quad 31 DECEMBER 2026}
+\hfill{\small\color{muted}MathOverflow 93972}
+\par\vspace{4pt}\hrule\vspace{12pt}
+\noindent{\fontsize{20}{24}\selectfont\bfseries\color{ink}
+A weighted three-quarter bound for King's\\
+hypergraph colouring problem\par}
+\vspace{6pt}
+\noindent{\large BBmmo-code \textit{(human)} \quad and \quad GPT \textit{(AI, via OpenAI Codex)}\par}
+\medskip
+\lead{Abstract.} King asked whether one can split every block of eight points evenly into two colours while keeping the minority colour count in each row at most three. Each row meets at most nine blocks, once per block, and at most two rows use a point. We construct one distribution on balanced colourings under which each row succeeds with probability greater than 0.7500117. For any prescribed nonnegative row weights of positive total, some colouring satisfies more than this fraction of the weight. A shared random sign couples repeated pairs of rows. Two finite calculations certify the bound using local data from at most two blocks at a time. We also give sufficient conditions for satisfying all rows, including a proof for at most thirteen active rows. For a class of polynomial certificates we prove a reduction to rational coefficients and determine the exact cost of changing an initial pairing on a family of examples. We leave the unrestricted question of satisfying every row unresolved.
+
+\section{The problem and the guarantees}\label{sec:start}
+
+A finite set of points is partitioned into blocks of size eight. A \emph{row}
+is a set of at most nine points, with at most one point in any block. Each
+point belongs to at most two rows. A colouring is \emph{balanced} if every
+block has four red and four blue points. A row is \emph{good} if at most three
+of its points have the less frequent colour, with ties counted in the natural
+way. King \cite{king} asks for a balanced colouring in which all rows are good.
+We address the bound of three throughout.
+
+Only rows of size eight or nine are \emph{active}. Their forbidden blue counts
+are respectively \(4\) and \(4,5\). Uniform, independent balanced choices in
+the blocks give a nine-point row success probability
+\(1-2\binom94/2^9=65/128\). The difficulty in improving this simple experiment
+is to make colours in a row agree without sacrificing the balance of its blocks.
+
+\begin{theorem}[Weighted bound]\label{thm:weight}
+For every instance there is a distribution on balanced colourings such that
+each row fails with probability at most
+\[
+ c=\frac{8019634430686556013210165148831}{32080040865685517107200000000000}
+   <0.2499883 .
+\]
+For any nonnegative weights with positive total \(W\) on the active rows,
+some balanced colouring makes good active rows of weight at least
+\((1-c)W>0.7500117W\). In particular, for \(n>0\) active rows at least
+\(\lfloor 3n/4\rfloor+1\) can be made good.
+\end{theorem}
+
+The distribution is independent of the weights. The particular colouring
+attaining the weighted bound may depend on them. The strict inequality gives,
+for example, at least 76 good rows out of 100. It gives no upper bound on how
+many rows could be satisfied by a different method.
+
+\lead{Guide to the results.}
+Sections~\ref{sec:sample}--\ref{sec:verify} prove Theorem~\ref{thm:weight}.
+The proof reduces a nine-block event to inequalities on finite grids, then
+bounds the expectation of each term using one or two blocks. We give two
+ways to evaluate these local expectations. Section~\ref{sec:cap} treats
+instances with at most thirteen active rows, irrespective of the number of
+blocks, and records restrictions on small minimal counterexamples.
+Section~\ref{sec:nine} treats a group of nine rows inside a larger instance.
+Both sections use the weighted permanent theorem of Wu and Yang \cite{wy}.
+Sections~\ref{sec:tests}--\ref{sec:repair} examine what can be lost when
+one first pairs points within blocks and then seeks a highest-degree
+polynomial certificate. These algebraic results and the weighted probability
+bound do not depend on the weighted permanent theorem.
+
+\subsection{Relation to earlier work}
+The public discussion of King's question \cite{desk} contains preference
+and rounding arguments, a support condition for pairings and examples that
+defeat specific polynomial tests. We use these ideas as starting points.
+In particular, the cut theorem proposed by PythonProgrammer77 with Codex
+\cite{cut} concerns instances that admit a double-incidence augmentation
+on at most sixteen labels. Its applications include at most sixteen active
+rows meeting at most nine blocks. A further note by minimumnz \cite{desk}
+reports an extension for at most nine blocks. We do not use these case
+computations in our proofs. The small-row statements here overlap these
+results and are included for their direct arguments.
+
+Our probability estimate works with arbitrarily many rows and blocks.
+Its ingredients are a common sign for a frequent pair, pointwise majorants
+that retain a third preference bit, and corrections that cancel before
+local maximisation. In the polynomial part we distinguish the earlier
+fixed-pairing examples from obstructions for \emph{every} pairing, and
+quantify the effect of changing a given pairing. We give precise comparisons
+in Sections~\ref{sec:tests}--\ref{sec:repair}.
+
+\section{A distribution on balanced colourings}\label{sec:sample}
+Remove inactive rows, merge coincident rows, and extend each eight-point row
+by one point in its own new block. Deleting a point from a good row cannot
+increase either colour count. Give every point exactly two users by adding
+a distinct one-point dummy row for each vacant incidence. A block now
+consists of eight disjoint pairs of users. We call the other user at a
+point of a row its \emph{mate} there. This use of pairs is separate from
+the pairing of differently coloured points in Section~\ref{sec:cap}.
+
+Each user independently prefers red or blue with equal probability. A pair
+sharing at least four points is \emph{frequent}. Give it one fair sign
+\(c_a\in\{-1,1\}\), common to all its points \(a\). Give every remaining
+point a fresh fair sign. All distinct sign draws are independent of one
+another and of the preferences.
+
+\subsection{Block probabilities}
+Write \(I,J,Q\) for the numbers of pairs preferring red together, blue
+together, or different colours. For \(I\ge J\) set
+\[
+ h=\min\{4-J,\ Q\min(41/50,\,1/2+9(I-J)/50)\}.
+\]
+Give a blue--blue point blue probability one and a red--red point blue
+probability \((4-J-h)/I\). A mixed point has provisional blue probability
+\(p=h/Q\). Ignore empty classes. If \(I<J\), exchange red and blue in this
+rule and complement the probabilities. When \(I=J\) one has \(h=Q/2\).
+The probabilities sum to four. Indeed \(4-I-J\le Q/2\le h\le\min(Q,4-J)\)
+when \(I\ge J\), and \(9/50\le p\le41/50\) whenever \(p\) is used.
+
+For \(Q\ge4\), replace a mixed point's probability by
+\begin{equation}\label{eq:sign}
+ p_a=p+\delta\left(c_a-\frac{1}{Q-1}\sum_{b\ne a}c_b\right),
+ \qquad
+ \delta=\min\left\{\frac4{25},\frac{p-9/50}{2},\frac{41/50-p}{2}\right\},
+\end{equation}
+where the sum is over the other mixed points. For \(Q<4\) make no change.
+The increments sum to zero and have magnitude at most \(2\delta\).
+Thus every probability is valid and the sum stays four. A frequent pair
+with opposite preferences receives the same directional bias at each
+occurrence where the perturbation is active.
+
+Conditionally on all preferences and signs, sample the blocks independently.
+Lay out eight consecutive half-open intervals in \([0,4)\) with the eight
+prescribed lengths. For uniform \(u\in[0,1)\), colour blue the intervals
+containing \(u,u+1,u+2,u+3\). Each interval has length at most one, so
+four distinct points are blue. Projection modulo one shows that the
+marginal at each point is its prescribed length.
+
+\subsection{The event on a fixed row}
+Fix a padded row \(v\) and condition on its preferring red. Reversing all
+preferences and all signs complements every marginal. Since the points of
+\(v\) are in distinct blocks, the failure probability is the same under the
+other conditioning. The multiplicities of the distinct mates of \(v\) form
+a partition \(\lambda\) of nine. The partition \((9)\) would require a duplicate
+nine-point row and has been excluded.
+
+Index the nine appearances by \(i\). Let \(w_i\) be the mate at appearance
+\(i\), and \(e_i\) the indicator that \(w_i\) prefers blue. We also write
+\(e(w)\) for a named user's bit. At an appearance of a nonfrequent mate,
+replace the target's own \(c_a\) in \eqref{eq:sign} by zero for this analysis.
+Such a sign is private, occurs at just one target point, and is independent
+of the other eight blocks. Averaging it out preserves the joint law of the
+nine target colours. Keep the other signs.
+
+Round each resulting marginal independently to two adjacent points of an
+appropriate rational grid, choosing the upper endpoint with probability
+equal to the fractional distance along the interval. A grid point is left
+unchanged. For rounded values \(x_1,\ldots,x_9\) put
+\[
+ G(x_1,\ldots,x_9)=([z^4]+[z^5])\prod_{i=1}^9(1-x_i+x_i z).
+\]
+This polynomial is affine in each coordinate. Conditional independence of
+the nine colours and mean preservation give
+\(\Pr(v\text{ fails}\mid v\text{ prefers red})=\EE G\).
+Rounding is used only to prove the bound.
+
+
+\section{Finite majorants for the failure event}\label{sec:tables}
+A direct calculation over nine overlapping blocks would require many
+incidence patterns. Instead, we bound \(G\) pointwise by terms whose
+expectations see at most two blocks and some additional preference bits.
+All coefficients used below are in \code{verification/averagecoin.json} in
+the \supp. We state the format and the finite checks so that the tables
+can be tested without trusting how they were found.
+
+Use \(M=10^9\). Each table has a list \code{grid} of ordered grids. The first
+two correspond to \(e_i=0,1\) respectively. A usual type \(t_i\) is the
+index in their concatenation, starting at zero. It records both the bit
+and the rounded value, even when two grid values agree. Symmetric matrices
+are stored as upper triangles in row order. On reading, double each
+diagonal entry and reflect the triangle. Rectangular matrices use row
+order without rescaling. The letters denoting matrices below are the
+table keys. We write each inequality as
+\begin{equation}\label{eq:all}
+             MG \ \le\ \frac{1}{9}\sum_i C_i+\frac{1}{36}\mathcal P .
+\end{equation}
+Here \(C_i\) denotes a selected entry of the array \(C\).
+We specify the terms, then modify them by quantities whose total is
+identically zero. Write \(I_i(w)\) for the indicator that user \(w\)
+occurs anywhere in the block containing appearance \(i\).
+
+\subsection{No frequent mate}\label{sec:light}
+Use table \code{c} if at least two parts of \(\lambda\) are three and
+\code{b} otherwise. With \(K=\sum_i e_i\), set
+\[
+ C_i=C_{K,t_i}, \qquad
+ \mathcal P=\sum_{i<j}\left(B_{t_i,t_j}+
+             \frac{K-e_i-e_j}{7}D_{t_i,t_j}\right).
+\]
+The key \code{fee} gives \(f\). For each pair \(i,j\) with \(w_i\ne w_j\),
+add \(f(I_i(w_j)+I_j(w_i))\) to its summand in \(\mathcal P\).
+Subtract \((f/4)\sum_{j:w_j\ne w_i} I_i(w_j)\) from \(C_i\).
+The sum counts appearances, including repetitions. The factors \(1/9\)
+and \(1/36\) make the two changes cancel exactly.
+
+\subsection{A distinguished frequent mate}\label{sec:heavy}
+For every remaining partition except \((1,4,4)\), let \(u\) be the unique
+mate of greatest multiplicity \(m\). Use the table with that partition
+as its key \code{part}. Put \(H=\{i:w_i=u\}\), let \(O\) be its complement,
+and put \(q=9-m\) and \(K=\sum_{i\in O}e_i\). This includes \((4,5)\),
+where the four other appearances have their own common sign.
+
+The state of \(u\) is \(0\) for red preference, \(1\) for blue preference
+with negative common sign and \(2\) for blue preference with positive
+common sign. The state probabilities are \(1/2,1/4,1/4\).
+Select the corresponding entry of \code{states}. For \(i\in H\), use the
+usual type if the table has two grids. When it has five grids, use the
+index within grid \(2+\text{state}\) in zero-based numbering. In either
+case relabel the type by its position \(j_i\) in the state's list
+\code{ids}, of length \(h\). Every type with positive probability is in
+the list. For \(i\in O\) keep the usual type. With
+\(s_i=j_i\) on \(H\) and \(s_i=h+t_i\) on \(O\), put \(C_i=C_{K,s_i}\) and
+\[
+\begin{split}
+\mathcal P={}&
+ \sum_{\substack{i<j\\ i,j\in H}}
+ \left(\mathrm{HH}_{j_i,j_j}+\frac{K}{q}D_{j_i,j_j}\right)
+ +\sum_{i\in H,\,j\in O}\mathrm{HO}_{j_i,t_j}
+ +\sum_{\substack{i<j\\ i,j\in O}}\mathrm{OO}_{t_i,t_j}.
+\end{split}
+\]
+It suffices to test values of \(K\) that are subset sums of the parts
+left after removing \(m\).
+
+Let \code{fees} be \((a,b,d)\). Add \(a I_j(u)+b I_i(w_j)\) to each
+\(H,O\) term and \(d(I_i(u)+I_j(u))\) to each \(O,O\) term. Subtract
+from \(C_i\) the quantity
+\[
+ \begin{cases}
+ (b/4)\sum_{j\in O}I_i(w_j) & i\in H,\\
+ (ma+(q-1)d)I_i(u)/4 & i\in O .
+ \end{cases}
+\]
+Each \(O\) appearance has \(m\) partners in \(H\) and \(q-1\) others
+in \(O\). This gives cancellation in \eqref{eq:all}.
+
+\subsection{Two groups of four}\label{sec:duo}
+For \((1,4,4)\), name the two frequent mates \(A,B\) and the remaining
+mate \(P\), identifying each with its group of appearances. Write
+\(\alpha,\beta\) for the states of \(A,B\) defined as above. The types
+for a group of four now concatenate the red grid and \emph{two} copies
+of the mixed grid, in state order. Write \(h\) for the combined length.
+The singleton \(P\) uses the usual two grids. Sort \((\alpha,\beta)\)
+and take its zero-based index \(k\) in
+\[
+ (0,0),\ (0,1),\ (0,2),\ (1,1),\ (1,2),\ (2,2).
+\]
+Use row \(2k+e_P\) of \(C\), with column \(t_i\) for a group appearance
+and \(h+t_P\) for the singleton.
+
+For \(i\ne P\), let \(a_i\) be its own frequent mate and \(b_i\) the
+other one. Define \(\mathcal P\) by Table~\ref{tab:duo}, using both
+of the first two rows on each within-group pair. In the table the entries
+are evaluated at \((t_i,t_j)\), with \(j=P\) in the last row. A subscript
+\(D\) appends the letter \code{D} to the matrix name. For \(U,V\) and their
+\(D\) matrices only the three diagonal state blocks are stored, each as
+a triangle. The vector \code{fees} is \((u,v,w,x,y,f,g,r)\).
+
+\begin{table}[htbp]
+\centering\small
+\caption{The four sums for \((1,4,4)\). The last column is added to each
+summand before its expectation is bounded.}\label{tab:duo}
+\begin{tabular}{@{}llrl@{}}
+\toprule
+Appearances & Matrix & Count & Addition\\
+\midrule
+Same group & \(U+e(b_i)U_D\) & 12 & \(x(I_i(b_i)+I_j(b_i))\)\\
+Same group & \(V+e_P V_D\) & 12 & \(y(I_i(P)+I_j(P))\)\\
+\(i\in A,\ j\in B\) & \(Y+e_P Y_D\) & 16 &
+ \(w(I_i(B)+I_j(A))+f(I_i(P)+I_j(P))\)\\
+\(i\ne P,\ j=P\) & \(Z+e(b_i)Z_D\) & 8 &
+ \(u I_P(a_i)+vI_i(P)+gI_i(b_i)+rI_P(b_i)\)\\
+\bottomrule
+\end{tabular}
+\end{table}
+For \(i\ne P\) subtract
+\[
+ \big((4w+3x+g)I_i(b_i)+(v+3y+4f)I_i(P)\big)/4
+\]
+from \(C_i\), and subtract \((u+r)(I_P(A)+I_P(B))\) from \(C_P\).
+Indeed a group appearance sees three of its own group, four of the
+other group and one singleton. The singleton sees four of each group.
+Thus the adjustments cancel with denominator 36 even though the
+within-group pairs are used twice.
+
+\subsection{Checking the tables}
+\begin{lemma}[Pointwise certificate]\label{lem:grid}
+For each of the nineteen tables, inequality~\eqref{eq:all} holds for
+every grid input described above.
+\end{lemma}
+\begin{proof}
+The following finite verification uses integer arithmetic. For a table let
+\(d\) be a common denominator of its grids. Form the coefficients through
+degree five of \(\prod_i(d-dx_i+dx_i z)\) by successive multiplication.
+The sum in degrees four and five is \(d^9G\). Clear \(d^9\) and multiply
+\eqref{eq:all} by \(252\), \(36q\), or \(36\) in the three cases.
+Omit the cancelling adjustments.
+
+In Section~\ref{sec:light} run through the nondecreasing nine-tuples of
+usual types. In Section~\ref{sec:heavy} run through the three states and
+the nondecreasing \(m\)- and \(q\)-tuples of allowed types, retaining
+the stated subset-sum test. In Section~\ref{sec:duo} take each of the
+six state pairs, both nondecreasing four-tuples within their respective
+state grids and every singleton type. Permutations within these groups
+preserve both sides, as does swapping the two groups in the last case.
+The loops in \code{averagecoin.py} check all \(11\,256\,375\) inputs.
+
+A second implementation, \code{direct\_grids.py}, evaluates the same
+integer polynomial at a power of two larger than \(d^9\). Its base digits
+give the coefficients since these are nonnegative and sum to \(d^9\).
+The same number of comparisons passes. The programs check the type
+supports when constructing the rounding distributions. The certificate
+needs no floating-point optimality assumption.
+\end{proof}
+
+
+\section{Bounding the expectations}\label{sec:verify}
+For each fixed instance, take expectations of the adjusted terms in
+\eqref{eq:all}. A term has a type (for example, two \(H\) appearances or
+one \(H\) and one \(O\)). Within a type we use the largest \emph{expectation}
+over all possible local incidence patterns. The maximising patterns need
+not be compatible. The cancellation before this step is important, since
+the adjustments transfer information about common names between the two
+kinds of terms.
+
+\subsection{One block}
+For a fixed appearance, each other distinct mate of \(v\) can be absent,
+paired with an unnamed user, or paired with another of these mates.
+Enumerate all such partial matchings that fit into seven other points.
+Fill unused points with disjoint pairs of unnamed users. These are all
+possibilities because a user occurs at most once per block. Mates with
+equal multiplicity are interchangeable in this calculation.
+
+Sum over the preference bits of the fifteen users other than \(v\) and
+one bit per absent mate. Each assignment has equal weight. Average over
+the signs in the state and over the other mixed signs in the block. These
+other signs are independent within a block. A named mate's common sign
+with \(v\) cannot also occur at a competing point in that block. Average
+the corresponding \(C_i\) over the rounding distribution and apply the
+adjustment for the placement. The programs group assignments by the
+numbers of red--red and blue--blue pairs and the bits needed to index
+the table. In particular, an unnamed pair contributes multiplicities
+\(1,2,1\) for red--red, mixed and blue--blue.
+
+Let \(A_w\) be the maximum adjusted single-term expectation for mate
+multiplicity \(w\) and \(n_w\) the number of such mates. The single
+contribution is at most \(\sum_w w n_w A_w/9\). This covers 909 placements
+in total across the partitions.
+
+\subsection{Two blocks and a marked preference}\label{sec:marks}
+Each pair term is a matrix entry, possibly plus a matrix entry times
+one additional bit. We call the user carrying this bit the mark. The
+mark may coincide with a mate when allowed by the following rules.
+The additive adjustments are evaluated on the same incidence pattern.
+\begin{itemize}
+\item In Section~\ref{sec:light}, expand \((K-e_i-e_j)/7\) as the mean
+of the other seven bits. Distinguish whether the mates coincide and
+whether the marked appearance has one of these mates. In order
+(same, inside), (same, outside), (different, inside), (different, outside)
+the counts are
+\[
+ (h,s,2s,252-h-3s),\quad
+ h=\sum_{w\in\lambda}\binom w2(w-2),\qquad
+ s=\sum_{w\in\lambda}\binom w2(9-w).
+\]
+Indeed an unordered pair of equal mates and a third, different mate
+also yield two choices of a different-mate pair with the mark inside.
+The denominator for this list is \(36\cdot7=252\).
+\item In Section~\ref{sec:heavy}, expand \(K/q\) in the \(H,H\) term as a
+mean over \(O\), whose mates differ from \(u\). The \(H,O\) term needs
+no mark. An \(O,O\) term uses \(u\) as a mark to choose the state, with
+the common sign averaged if the preference is blue. Sort the terms as
+\(H,H\), \(H,O\), \(O,O\) with equal mates and \(O,O\) with distinct mates.
+Their counts, with denominator 36, are
+\[
+ \left(\binom m2,mq,r,\binom q2-r\right),
+ \qquad r=\sum_{w\in\lambda\setminus\{m\}}\binom w2
+\]
+where only one part \(m\) is removed.
+\item In Section~\ref{sec:duo} the mark in each of the four sums is
+distinct from both displayed mates. Use the counts in Table~\ref{tab:duo}
+with denominator 36.
+\end{itemize}
+For each class we maximise over the permitted marks, including an
+independent user outside the two blocks whenever the mark may be distinct.
+In particular the different summands of a bit average are each bounded
+by the same class maximum.
+
+\lead{Enumerating the overlaps.}
+Draw the two blocks as matchings of eight edges in different colours
+on the user names, identifying the two copies of \(v\) as root.
+Their union has alternating paths and alternating even cycles, including
+two-edge cycles. The root has degree two. Its component is either a
+cycle of length \(2r\), \(1\le r\le8\), or two nonempty path arms whose
+first edges have prescribed different colours. Enumerate both arm lengths
+with at most eight edges of either colour in total. Fill the remaining
+edge quotas by a multiset of even cycles, even paths and odd paths,
+distinguishing the majority colour for each odd path. This gives \(7\,768\)
+rooted graphs with ordered blocks. A mark can use any nonroot vertex
+consistent with the class, or a new vertex as above.
+
+The only competitor signs that could be shared across the two blocks
+are at nonroot two-edge cycles. A pair containing \(v\) can never occur as
+a competitor. If there are \(b\) nonroot two-edge cycles, allow any
+\(j\) of them to have shared signs, \(0\le j\le b\). Without a mark they
+are interchangeable. For a mark on one of these cycles, also record
+whether that particular cycle shares its sign. This deliberately allows
+some patterns incompatible with the rest of the instance. It covers
+every actual pattern. The target's own signs are handled separately
+according to its multiplicities.
+
+\subsection{Direct evaluation by preference counts}\label{sec:direct}
+We give a calculation that already proves the strict decimal bound and
+then a second calculation for the fraction in Theorem~\ref{thm:weight}.
+Both use the same grids and price tables.
+
+In \code{direct\_pairs.py}, label each vertex by its preference bit, fixing
+the root to zero. For each component tabulate the counts of assignments
+by the two mate bits (zero contribution where absent), the two counts
+of red--red and blue--blue competitors on each side, and the number \(g\)
+of mixed competitors with shared signs. On a path, extend by each choice
+of the next bit, keeping the previous bit to update the edge counts. On
+a cycle also keep the first bit for the closing edge. Add the component
+statistics by convolution. Each assignment is generated exactly once.
+A mark can be incorporated by computing the score at mark zero, then
+adding the difference between the two scores on assignments having mark
+one. For an external mark take half that difference. Identical components
+and marks giving identical incidence flags and count tables are used
+only once.
+
+Conditional on a count vector, the number \(z\) of positive signs among
+the \(g\) shared mixed competitors has distribution
+\(2^{-g}\binom gz\). In a block with \(l\) mixed competitors, the number
+of further positive signs is binomial with parameters \(l-g,1/2\),
+independently on the two sides. If this number is \(k\), the mean of
+the competitor signs used in \eqref{eq:sign} is
+\((2(k+z)-l)/l\) when \(l>0\). When \(l=0\) the perturbation is zero.
+For each target sign, use these weights to form the distribution of its
+rounded type. Contract the two resulting vectors against the price matrix.
+Average a common target sign once for two appearances of the same
+frequent mate and average independent target signs separately otherwise.
+In particular, in \((4,5)\) the \(O,O\) term uses one shared target sign.
+No other sign dependencies remain.
+
+Round each conditional price upward to an integer in the scaled units
+of \eqref{eq:all}, separately for each possible value of the marked bit.
+All subsequent assignment weights are nonnegative. The implementation
+packs the signed integer scores with spacing \(2^{71}\). Each has absolute
+value below \(2^{33}\), checked in the program. There are at most \(2^{30}\)
+preference assignments and the external mark can double this number.
+Even the intermediate sum of a base and a difference fits within a
+signed field. The maxima use a common denominator \(2^{31}\).
+The program visits \(160\,174\) marked contexts after the stated
+identifications. Using these maxima and a separate enumeration of
+the single terms, \code{direct\_means.py} gives the upper bound
+\[
+  \frac{22406599777268953687507}{89630598758400000000000}<0.2499883 .
+\]
+The maximum occurs at \((2,2,5)\). This check uses neither the transforms
+below nor their directed rounding.
+
+\lead{Example at the maximum.}
+For \((2,2,5)\) there are five distinguished appearances. The remaining
+four have two mates of multiplicity two, so \(K\) can be \(0,2,4\).
+The four pair counts are \(10,20,2,4\). In the scaled units of
+\eqref{eq:all}, the single and pair contributions in the direct calculation are
+\[
+ \frac{4A_2+5A_5}{9}=\frac{1097846185097796973}{5470617600},
+ \qquad
+ \frac{10B_1+20B_2+2B_3+4B_4}{36}=\frac{158831550067444675}{3221225472},
+\]
+where \(B_1,\ldots,B_4\) are the adjusted class maxima in the order
+above. Adding these fractions and dividing by \(M\) gives the bound
+just stated. The program \code{compare\_bounds.py} recomputes this
+example and checks that the two upper bounds differ by less than
+\(5\cdot10^{-10}\) for each partition.
+
+
+\subsection{Evaluation by two Walsh transforms}\label{sec:walsh}
+We detail the calculation in \code{averagecoin.py} to specify the
+slightly sharper rational bound. For independent uniform bits the
+products of their signs form an orthonormal basis. Expanding two
+functions in that basis and taking the expectation of their product
+keeps just the equal subsets of common bits. An extra sign in the
+product toggles the membership of its bit on one side.
+
+\lead{Competitor signs.}
+Let \(R(x)\) be the rounding probability vector on the applicable grid,
+\(s\) the target sign or zero, and \(l\) the number of mixed competitors.
+For a nonmixed target take \(p\) to be its blue probability and
+\(\delta=0\). Also set \(\delta=0\) when the perturbation is inactive.
+For a specified set of \(t\) mixed competitors the coefficient obtained
+by multiplying by the product of their signs and averaging is
+\[
+ V_t=2^{-l}\sum_{k=0}^l\sum_{a=0}^t
+ (-1)^a\binom ta\binom{l-t}{k-a}
+ R\left(p+\delta\left(s+1-\frac{2k}{\max(1,l)}\right)\right).
+\]
+Here \(k\) is the number of positive signs, \(a\) the number of those
+in the chosen set, and out-of-range binomial coefficients are zero.
+The multiplier uses the negative of each chosen sign, harmless since
+both sides use the same convention. An unused sign has zero coefficient
+whenever selected.
+
+Matching sign subsets in the two blocks gives \(\binom jt\) choices.
+Each chosen competitor must be mixed, with joint probability \(2^{-t}\).
+The orientation within such a mixed edge does not affect \(V_t\).
+Delete those \(t\) two-edge cycles, still counting their edges as
+mixed, leaving \(15-2t\) preference bits on each side. For a term
+multiplied by \((-1)^{e(w)}\), choices deleting the mark \(w\) vanish
+by orientation symmetry. Thus in that term replace \(\binom jt\) by
+\(\binom{j-\epsilon}t\), where \(\epsilon\) indicates that the mark
+lies on a shared competitor cycle. An undeleted marked two-edge cycle
+may be represented by any remaining one.
+
+\lead{Preferences.}
+Take the normalised Walsh coefficients of \(V_t\) in the remaining
+preference bits. For the ordinary product sum over subsets of the
+names present on both sides, taking the same subset in each block.
+For a factor \((-1)^{e(w)}\) toggle \(w\) in one block containing it.
+If neither block contains it, this part is zero. Symmetry permits
+caching by whether the mate was selected and by the counts of other
+edges having two or one selected ends. The verifier compares every
+entry with its cached value.
+
+For an ordinary marked bit use \(e(w)=(1-(-1)^{e(w)})/2\). In an
+\(H,H\) or \(H,O\) score the preference of \(u\) is already a named
+bit. Restrict a target vector to the prescribed preference by zeroing
+it outside that event. Count the preference once, and for blue average
+the two possible common signs with equal weights. In an \(O,O\) score
+with state matrices \(T_0,T_-,T_+\), use
+\[
+ \frac{2T_0+T_-+T_+}{4}
+       +(-1)^{e(u)}\frac{2T_0-T_--T_+}{4}.
+\]
+For two appearances with the same frequent mate the averaging rule for
+their own sign is
+\[
+ \tfrac12(R_{1,+}\otimes R_{2,+}+R_{1,-}\otimes R_{2,-})
+     =\overline R_1\otimes\overline R_2+W_1\otimes W_2 ,
+ \qquad W_i=(R_{i,+}-R_{i,-})/2 ,
+\]
+where the bar denotes the mean. This accounts both for the second
+frequent mate in \((4,5)\) and the same-group terms in \((1,4,4)\).
+Use the product of means for distinct frequent mates. In the latter
+partition keep negative and positive types in their separate grid
+copies, so the red part of the half-difference is zero.
+
+\lead{Integer bounds.}
+Let \(U\) be a common denominator of the local \(V_t\) vectors.
+With unnormalised integer preference transforms, the factor from both
+sides and the chosen mixed competitors is
+\[
+ 2^{-t}(U2^{15-2t})^{-2}=2^{3t}(U2^{15})^{-2}.
+\]
+The state and sign averages are accounted for separately. The program
+forms the contributions to a base sum minus a toggled sum. It rounds
+each base entry up and each entry to be subtracted down to a multiple
+of \(2^{-60}\) in scaled price units. All remaining multiplicities
+are nonnegative. Each resulting integer has absolute value below
+\(2^{108}\), checked at construction. A base or toggled sum uses at most
+\(\sum_{t=0}^7\binom7t2^{15-2t}=156\,250\) entries with multiplicity.
+Spacing the signed fields by 140 bits therefore prevents interference
+even after subtraction. The main calculation uses \(279\,314\)
+marked records including the possible status of a marked competitor
+cycle. A separate test compares 73 selected pair expectations with
+direct summation. The proof uses the full enumeration.
+
+\subsection{Combining the bounds}
+For a partition \(\lambda\) let \(B_k\) be the maximum adjusted pair
+expectation for class \(k\) in Section~\ref{sec:marks}, with count \(m_k\)
+and common denominator \(D=252\) or \(36\) as appropriate. By linearity
+of expectation and Lemma~\ref{lem:grid},
+\begin{equation}\label{eq:aggregate}
+ \Pr(\bad(v)\mid v\text{ prefers red})
+ \ \le\ \frac{1}{M}\left(\frac{\sum_w w n_w A_w}{9}
+                         +\frac{\sum_k m_k B_k}{D}\right).
+\end{equation}
+Here the incidence pattern is fixed before drawing preferences or
+signs. Taking separate maxima after expectation is valid even when
+the different terms in \eqref{eq:all} are highly dependent.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Bounds from \eqref{eq:aggregate} using the Walsh calculation.
+Digits list the parts of \(\lambda\). The column \(N\) counts single-block
+placements. Probabilities are rounded upward to seven decimal places.}
+\label{tab:res}
+\begin{tabular}{@{}lrr@{\hspace{13mm}}lrr@{}}
+\toprule
+\(\lambda\)&\(N\)& Upper bound & \(\lambda\)&\(N\)& Upper bound\\
+\midrule
+\(111111111\) & 24 & \(0.2417385\) & \(12222\) & 25 & \(0.2454987\) \\
+\(11111112\) & 64 & \(0.2428895\) & \(1224\) & 34 & \(0.2475646\) \\
+\(1111113\) & 49 & \(0.2471355\) & \(1233\) & 34 & \(0.2499096\) \\
+\(1111122\) & 85 & \(0.2439889\) & \(126\) & 15 & \(0.2497042\) \\
+\(111114\) & 36 & \(0.2436442\) & \(135\) & 15 & \(0.2468158\) \\
+\(111123\) & 96 & \(0.2478395\) & \(144\) & 9 & \(0.2426626\) \\
+\(11115\) & 25 & \(0.2464583\) & \(18\) & 4 & \(0.2455792\) \\
+\(111222\) & 68 & \(0.2448315\) & \(2223\) & 16 & \(0.2479921\) \\
+\(11124\) & 61 & \(0.2460300\) & \(225\) & 9 & \(0.2499883\) \\
+\(11133\) & 37 & \(0.2499096\) & \(234\) & 15 & \(0.2471287\) \\
+\(1116\) & 16 & \(0.2498853\) & \(27\) & 4 & \(0.2478517\) \\
+\(11223\) & 79 & \(0.2479921\) & \(333\) & 4 & \(0.2489558\) \\
+\(1125\) & 34 & \(0.2488116\) & \(36\) & 4 & \(0.2413503\) \\
+\(1134\) & 34 & \(0.2493212\) & \(45\) & 4 & \(0.2436420\) \\
+\(117\) & 9 & \(0.2499507\) &  & &  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:weight}]
+The verifier generates partitions recursively by appending a part at
+least as large as the preceding one and checks that each partition
+except \((9)\) occurs exactly once. The right side of \eqref{eq:aggregate}
+is largest for \((2,2,5)\), where it is the fraction \(c\) in the theorem.
+Table~\ref{tab:res} gives the rounded bounds. Full rational values are in
+\code{results/averagecoin.txt}. Colour symmetry removes the conditioning.
+Restriction to the original blocks and duplication of merged rows preserve
+the bound. Taking the expectation of the weighted sum gives the asserted
+existence. Integrality gives the last claim.
+\end{proof}
+
+\lead{Finding a colouring.}
+For positive active weight one may sample until the failed weight is
+strictly below \(W/4\). Markov's inequality gives probability at least
+\(1-4c\) of success on each independent trial. With ideal randomness the
+expected number of trials is at most \(1/(1-4c)<21\,342\).
+The supplied sampler uses integer interval lengths with a common
+denominator and a pseudorandom generator. It can also discard zero-weight
+rows when seeking a particular weighted solution.
+
+For rational weights a deterministic polynomial-time existence argument
+uses conditional expectations of the actual failed weight. Each event
+depends only on the preference and sign draws affecting nine blocks,
+at most \(9\cdot16\) preference bits and \(9\cdot8\) sign bits.
+A block offset can be taken uniformly from a finite grid whose denominator
+is bounded by an absolute constant, since only finitely many block
+marginals occur. Expose one draw at a time, keeping a choice that does not
+increase the conditional expectation. For each row enumerate its remaining
+local draws to evaluate that expectation exactly. The bit cost is polynomial
+in the instance and weight lengths, with a large constant. This gives the
+full bound \((1-c)W\), whereas the stopping test in the sampler targets the
+strict three-quarter guarantee.
+
+
+\section{Capacity and small numbers of rows}\label{sec:cap}
+We now ask for all rows to be good. We use a characteristic-zero
+theorem of Wu and Yang \cite[Theorem 1.2]{wy} in its squarefree form.
+For linear forms \(L_i\) over \(\QQ\) and positive integers \(p_i\),
+suppose every nonempty subfamily \(X\) together involves at least
+\(\sum_{i\in X}(p_i+1)-1\) distinct variables. Then the product
+\(\prod_i L_i^{p_i}\) has a nonzero squarefree coefficient of its
+full degree. This is the only external polynomial nonvanishing theorem
+needed below.
+
+Pair the eight points of a block into four opposite-colour pairs. The
+two signed colours in a pair are \(z,-z\), with \(z\in\{-1,1\}\).
+For a row with signed sum \(S\), the factor testing goodness is \(S\)
+for eight points and \(S^2-1\) for nine. Some points may already be fixed,
+so that \(S\) is affine. A nonzero full-degree squarefree coefficient
+of the product survives reduction by \(z^2=1\). A nonzero multilinear
+polynomial over \(\QQ\) cannot vanish on the whole sign cube, by
+interpolating in one variable at a time. Thus the theorem applies to the
+linear parts of the sums, with demands \(p_i+1\) equal to two and three.
+More generally one can require an affine sum to avoid \(w>0\) rational
+values by using the \(w\) corresponding linear factors with demand \(w+1\).
+
+\subsection{A flow condition and extension}
+For a family \(X\) of active rows, let \(t_B(X)\) be the number of distinct
+points they use in block \(B\). Write \(a(X),b(X)\) for the numbers of
+eight- and nine-point rows in \(X\), and set
+\[
+ C(X)=\sum_B\min(4,t_B(X)),\qquad D(X)=2a(X)+3b(X)-C(X).
+\]
+Both functions vanish on the empty family. The following support test
+also appears in the public discussion \cite{desk}. We give the flow
+argument because the later modifications depend on it.
+
+\begin{lemma}\label{lem:flow}
+There is a single pairing in all the blocks for which each nonempty
+\(X\) meets at least \(2a(X)+3b(X)-1\) pairs if and only if \(D(X)\le1\)
+for every nonempty \(X\). This condition suffices for a good colouring.
+\end{lemma}
+\begin{proof}
+The number of pairs met is at most \(C(X)\). Conversely, give each row
+a source arc of capacity its demand, then arcs of sufficiently large
+capacity to its points and to one common dummy node. Send each point to
+its block with capacity one, each block to the sink with capacity four,
+and the dummy to the sink with capacity one. Large capacity can be one
+more than the sum of the demands. With a nonempty set \(X\) of rows
+on the source side, the least cut costs the demands outside \(X\)
+plus \(1+C(X)\). Indeed the points of \(X\) and the dummy must remain
+on the source side of any minimum cut, and a block costs the smaller
+of its point count and four. The empty set of rows costs all demands.
+The integral max-flow min-cut theorem gives a saturating integral flow.
+
+In each block match the selected points to different unselected points,
+then pair the rest. The flow through real points of \(X\) gives distinct
+pairs witnessing its support requirement. Each row meets at most one
+point in a block, so its coefficient on each pair met is nonzero.
+The preceding polynomial argument proves the claim.
+\end{proof}
+
+\begin{lemma}[Extension]\label{lem:ext}
+Suppose \(I\) is good in a balanced colouring and for each nonempty
+family \(J\) of remaining rows,
+\(D(I\cup J)\le D(I)+1\).
+Then all rows can be made good while retaining every colour used by \(I\).
+In an inclusion-minimal uncolourable active family \(R\) one must have
+\begin{equation}\label{eq:min}
+ D(R)\ge 2+\max_{I\subsetneq R}D(I).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Keep a whole block fixed when \(t=t_B(I)\ge4\). Otherwise retain the \(t\)
+used points and offer the remaining points to the flow with capacity
+\(4-t\) for that block. The available capacity for \(J\) is then exactly
+\(C(I\cup J)-C(I)\), so the stated inequalities give a saturating flow.
+If \(r\le4-t\) new points are selected, assign distinct unselected free
+partners to the \(t\) fixed and \(r\) selected points. There are enough
+because \(t+2r\le8-t\). Fix the partners of the old points to their
+opposite colours, completing the remaining free pairs arbitrarily.
+The support test now applies to affine sums. For \eqref{eq:min}, choose
+a proper \(I\) maximising \(D(I)\). By minimality \(I\) is colourable.
+If \eqref{eq:min} fails, integrality gives the extension condition for
+all \(J\), a contradiction.
+\end{proof}
+
+\begin{cor}\label{cor:congestion}
+Let \(u_B,v_B\) count active eight- and nine-point rows meeting \(B\).
+The inequality
+\[
+ \sum_B\max(0,3u_B+4v_B-48)\le23
+\]
+suffices for all rows to be good. In particular this holds if each block
+meets at most twelve active rows.
+\end{cor}
+\begin{proof}
+For a subfamily \(X\), write \(u'_B,v'_B\) for its counts. When \(t_B(X)\le4\),
+\(3u'_B+4v'_B\le8t_B(X)\). Otherwise the excess over 48 is bounded by
+the original nonnegative excess. Summing gives
+\(12(2a(X)+3b(X))\le12C(X)+23\), so \(D(X)\le1\).
+\end{proof}
+
+\subsection{Thirteen active rows}
+\begin{theorem}\label{thm:thirteen}
+If there are at most thirteen active rows, there is a balanced colouring
+making every row good. Points used just once and arbitrarily many blocks
+are allowed.
+\end{theorem}
+\begin{proof}
+By Corollary~\ref{cor:congestion} a minimal counterexample would have
+exactly thirteen active rows. Let \(u\) count its eight-point rows. Call a block
+large if at least five of its points are used, let \(p\) be the number
+of large blocks and \(s\) the total number of used points in the others.
+By \eqref{eq:min} and the incidence count,
+\[
+         4p+s\le37-u,\qquad
+         117-u\le13p+2s\le5p+74-2u .
+\]
+Hence \(p=9\) and \(s+u\le1\). At most two rows miss a large block.
+Choose eleven rows \(H\) meeting all nine large blocks. These rows
+have length nine.
+
+In the multigraph on \(H\) joining two rows each time they share a
+point, the degree sum is at least \(2\cdot3\cdot9=54\), since eleven
+incidences occupy at most eight points in each large block. The maximum
+degree is at most nine. Take \(x\) with degree at least five. We can
+choose a nonneighbour \(y\ne x\) so that after deleting any one other
+row of \(H\), at least two blocks still have \(x\) or \(y\) sharing a
+point with another surviving row of \(H\).
+
+Indeed, if \(x\) alone retains two edges after any such deletion,
+any nonneighbour works, and there is at least one. Otherwise a row
+\(z\) accounts for all but at most one edge at \(x\), hence for at least
+four. There are at most two distinct neighbours of \(x\). Its nonneighbours
+other than itself have degree sum at least \(54-3\cdot9=27\), at most
+nine of which lead to \(z\). There are at most nine nonneighbours, so
+some \(y\) has at least two edges avoiding \(z\). They are in distinct
+blocks. Deleting anyone other than \(z\) leaves the four edges to \(z\).
+
+In each large block prescribe the two distinct points of \(x,y\) as one
+opposite pair. Their row sums are negatives, so keep just one merged
+constraint \(M\) of size nine. There are eleven ordinary rows left.
+Use a capacity-one node for each prescribed pair, adjacent to the
+constraints meeting it, and the usual point nodes with total capacity
+three for the remaining six points in each large block. The small blocks
+keep their original capacities. The proof of Lemma~\ref{lem:flow}
+applies to this network if each subfamily meets sufficient capacity.
+
+For a subfamily including \(M\), let \(k\le11\) ordinary rows be present
+in a large block. At most two ordinary incidences lie in the prescribed
+pair. The capacity is at least
+\[
+      1+\min(3,\lceil\max(0,k-2)/2\rceil)\ \ge\ (1+k)/3 .
+\]
+Without \(M\), a subfamily of at most nine ordinary rows obtains at
+least \(k/3\) in that block. The preceding estimate suffices if it
+meets the prescribed pair, and otherwise
+\(\min(3,\lceil k/2\rceil)\ge k/3\). Small blocks also give at least a
+third of the number of incidences. Summing gives at least the required
+demands in these cases.
+
+For ten or eleven ordinary rows without \(M\), at least \(10-2-2=6\)
+incidences in each large block avoid the prescribed pair. This gives
+capacity 27 across the nine large blocks. For all eleven rows the edges
+at \(x\) give at least five more units, reaching \(32=3\cdot11-1\).
+For ten rows the choice of \(x,y\) gives at least two more, reaching
+\(29=3\cdot10-1\). Thus all cuts have sufficient capacity and the
+polynomial argument completes the proof.
+\end{proof}
+
+\lead{What the count gives for fourteen and fifteen.}
+With \(r\) active rows in a minimal counterexample the same notation gives
+\[
+ 4p+s\le3r-u-2,\qquad rp+2s\ge9r-u,\qquad
+ (r-8)p\ge3r+4+u .
+\]
+For \(r=14\) this leaves \(8\le p\le10\). For \(r=15\) it leaves
+\(7\le p\le10\). When \(r=15,p=7\), equality forces \(u=0,s=15\),
+fifteen users in every large block and two users at every occupied
+small-block point. Each large block has just one singly used point.
+A sixteenth label can take those seven points, so this boundary case
+falls under the augmentation hypothesis of \cite{cut}. We do not
+claim a complete classification for fourteen or fifteen rows here.
+
+
+\section{Nine rows with sixteen independent shared points}\label{sec:nine}
+A small block uses at most four points of the whole family. Those
+points may receive arbitrary colours, since the unused points can
+restore balance. We use a finite extension test on a set of such points.
+
+\begin{theorem}\label{thm:nine}
+Let all rows in \(V\) have length nine. Suppose
+\begin{equation}\label{eq:tight}
+ C(V)=3|V|-2,\qquad C(Y)\ge3|Y|+1
+ \quad(\varnothing\ne Y\subsetneq V).
+\end{equation}
+Let \(R\subseteq V\) consist of nine rows. Suppose there are sixteen
+specified points in blocks using at most four points each across all
+of \(V\), each specified point shared by two members of \(R\), such that
+every proper \(Z\subset R\) of size at least two contains both users
+of at most \(2|Z|-3\) of these points. Then all the rows in \(V\)
+can be made good.
+\end{theorem}
+
+The proof also works for a mixture of lengths five and nine if the
+requirement for \emph{both} lengths is to avoid signed sums \(1,-1\).
+In that version \(C\) counts points used by rows of either length.
+This is a separate signed-sum statement. Five-point rows in King's
+original question are automatically good.
+
+\subsection{A finite graph lemma}
+The sixteen points give a graph \(G\) on the nine members of \(R\).
+It is simple by the condition on pairs. Deleting one vertex leaves
+at most thirteen edges, so the degrees \(d_i\) are at least three.
+Call a vector of offsets
+\[
+ A_i\in\{d_i-9,d_i-7,\ldots,9-d_i\}
+\]
+bad if no assignment of signs to the edges makes every sum of \(A_i\)
+and the incident signs avoid \(1,-1\). The ranges contain all possible
+sums on the remaining points of each row, including any length-five row.
+
+\begin{lemma}\label{lem:offsets}
+For each graph above there is a vector \(h\), a permutation of one of the lists
+\[
+ (1,1,1,1,2,2,3,3,4),\quad
+ (0,1,1,1,1,2,2,3,3),\quad
+ (0,2,2,2,2,3,3,3,3),
+\]
+for which \(h\cdot A\) takes at most nine different values on all bad vectors.
+\end{lemma}
+\begin{proof}
+We describe the exhaustive integer check in \code{smalltwonine.py}.
+
+\lead{Graphs.}
+Generate the nondecreasing degree lists from three to eight of sum 32.
+Partition the vertices by degree. Expose the edges from each successive
+vertex to the unprocessed vertices, splitting each cell of the partition
+into nonneighbours then neighbours. Members of a cell agree in degree
+and in all exposed adjacencies, so for each possible neighbour count we
+can take the last vertices of that cell. Only discard a partial graph
+if a required remaining degree is negative or exceeds the number of
+possible remaining neighbours. This covers every isomorphism type.
+
+To remove duplicates start again with the ordered degree cells. Choose
+a vertex in the first cell, record its neighbour count in every current
+cell, remove it, split as above and continue. Take the lexicographically
+least record, trying all ties apart from interchangeable vertices with
+identical neighbours off the pair. The initial cells and the record
+determine all subsequent cell sizes, order and adjacencies to each
+successively chosen vertex. Thus equal records for a given degree list
+cannot identify nonisomorphic graphs. Test the induced edge bounds on
+every proper subset. This leaves \(1\,075\) graphs.
+
+\lead{Offsets.}
+Split the vertices into sets of four and five, minimising the number
+of crossing edges. For either side and each choice of offsets on it,
+build a bit table indexed by assignments on the crossing edges and
+that side's internal edges. At vertex \(i\), with \(k\) positive incident
+signs, the bit is \(\ind{|A_i+2k-d_i|\ne1}\). Intersect the tables
+for all vertices of that side and project out the internal edges by
+taking the union of the two slices for each sign. The remaining bits
+represent precisely the extendible crossing assignments. Two sides
+give a bad vector exactly when their projected tables have empty
+intersection. Merge equal projected tables, keeping every associated
+offset list, and expand the pairs with empty intersection.
+
+\lead{Linear combinations.}
+For each graph test permutations of the three lists until the set of
+values on its bad offsets has size at most nine. The computation covers
+\(19\,347\,824\,636\) graph--offset combinations by comparing
+\(278\,326\,155\) pairs of merged tables. It finds \(33\,716\) bad
+combinations. In 35 graphs there is no bad offset. The three lists in
+order supply witnesses for \(1\,072,2,1\) graphs, respectively.
+As a check, \code{check\_evidence.py} evaluates all \(2^{16}\) edge
+assignments for each listed bad offset, using bit vectors for incident
+positive counts without a vertex split. It also evaluates the supplied
+linear combinations. Coverage of the offset ranges comes from the
+projection procedure above.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:nine}]
+Write \(T=V\setminus R\), \(U=\{i:h_i>0\}\), and \(H=h\cdot A\).
+Let \(F\) be the set of bad values supplied by Lemma~\ref{lem:offsets}
+and \(w=|F|\le9\). Omit the sixteen internal points for now. Each
+is used by \(U\), since there is at most one zero in \(h\). All lie in
+small blocks, so deleting them removes exactly sixteen units of capacity
+from any family containing \(U\).
+
+Require demand three for each row of \(T\) and, when \(w>0\), demand
+\(w+1\) for the single constraint \(H\notin F\). The support of this
+constraint before pairing consists exactly of points used by \(U\)
+after deletion, since the coefficients are positive there.
+For \(Y\subseteq T\) the capacity for \(Y\) and this constraint is
+\[
+             C(Y\cup U)-16\ \ge\ 3|Y|+9 .
+\]
+For the whole family this follows from \(27-2-16=9\).
+For a proper subfamily use \(3|U|+1-16\ge9\). Without the extra
+constraint, nonempty exterior subfamilies have ample capacity by
+\eqref{eq:tight}. Thus the flow with one dummy node supplies witnesses
+for all the demands. In small blocks keep each used point as its own
+free sign.
+
+In a large block a point has coefficient in \(H\) equal to the sum
+of the labels of its users in \(U\). No positive coefficient occurs
+more than four times. For completeness, discard zero labels and
+partition the remaining labels into disjoint singles or pairs, allowing
+unused labels. For a given positive sum \(b\), the maximum number of
+groups of sum \(b\) on a multiset \(L\) is computed by removing one
+element \(a\), taking the best of the single choice
+\(\ind{a=b}+f(L\setminus\{a\})\) and the pair choices
+\(1+f(L\setminus\{a,c\})\) for \(a+c=b\), starting with \(f(\varnothing)=0\).
+This also permits ignoring a label. For all three lists and
+\(1\le b\le2\max_i h_i\) it gives at most four, as checked by
+\code{verify\_labels}.
+
+Pair each selected point for \(H\) to an unselected point with a
+different coefficient. Among at least four unselected points, a group
+of \(j\) selected points with the same positive coefficient has at
+least \(4-(4-j)=j\) choices in its union of allowed partners.
+A group containing different coefficients can use the whole pool.
+Hall's theorem gives the desired partners. Pair the other selected
+points to different remaining unselected points and finish the block.
+An exterior row uses just one point in the block, so every one of
+its selected points still witnesses a nonzero coefficient.
+
+The polynomial argument of Section~\ref{sec:cap} now makes every exterior
+row good and, if needed, makes \(\prod_{b\in F}(H-b)\ne0\).
+The resulting offset is not bad. Assign signs to the sixteen omitted
+points and complete each small block to balance. This satisfies all rows.
+\end{proof}
+
+
+\section{How far can a highest-degree test go?}\label{sec:tests}
+The previous arguments pair points before choosing their colours.
+We next examine a limitation of this strategy when success must be
+witnessed by a coefficient of maximum possible degree.
+
+Fix a pairing within each block and use a switch \(z\in\{0,1\}\)
+on each pair, whose blue indicators are \(z,1-z\). On each selected
+active row choose a nonzero field-valued function vanishing on all
+bad assignments of that row. Represent it by its unique multilinear
+polynomial in the row bits. We say that these tests give a
+\emph{full-degree certificate} if, after substitution and multilinear
+reduction, the product has degree equal to the sum of the original
+row degrees. In particular the product is nonzero somewhere. The
+field can be chosen arbitrarily but is common to the product.
+
+\begin{theorem}\label{thm:field}
+For a fixed pairing and a fixed set of active rows, a full-degree
+certificate exists over some field if and only if one exists over
+\(\QQ\) using the usual count tests \(S-4\) on eight-point rows and
+\((S-4)(S-5)\) on nine-point rows, where \(S\) is the blue count.
+\end{theorem}
+
+Thus allowing asymmetric row functions and choosing a different field
+cannot recover a lost top degree in this test. Lower-degree coefficients
+and functions on several rows jointly remain outside its scope.
+
+\subsection{The leading parts of row functions}
+Write \(m=8\) or \(9\), \(p=m-7\), and \(e_j\) for the elementary symmetric
+polynomial of degree \(j\), with \(e_0=1\). Work over a field \(K\) in
+\[
+ A=K[x_1,\ldots,x_m]/(x_1^2,\ldots,x_m^2).
+\]
+When multiplying Boolean functions, any repeated variable drops degree
+under the relation \(x_i^2=x_i\), so their parts of the sum of the
+degrees multiply in \(A\). The possible leading parts of functions
+vanishing on the bad layers, together with zero in each degree, form
+the homogeneous ideal \(J\) obtained by passing to this degree
+filtration. For background on vanishing ideals on a single layer see
+Heged\H{u}s and R\'onyai \cite{hr}. We give the argument for both
+sets of layers in arbitrary characteristic.
+
+\begin{lemma}\label{lem:ideal}
+In \(A\) one has \(J=(e_p,e_{p+1},\ldots,e_m)\).
+\end{lemma}
+\begin{proof}
+On weight \(b\), \(e_j\) has value \(\binom bj\), interpreted in \(K\).
+For \(j\ge p\) subtract \(\binom4j\) in the eight-point case and
+\[
+ \binom4j+\left(\binom5j-\binom4j\right)(e_1-4)
+\]
+in the nine-point case. This leaves the leading part unchanged and
+gives zero on every bad input. Thus the displayed generators lie in \(J\).
+
+On the layer of \(d\)-subsets of an \(m\)-set, squarefree monomials
+of degree at most \(q\) have evaluation rank at least \(\binom mq\)
+for \(0\le q\le\min(d,m-d)\). For \(q=0\) this is immediate. For
+\(q=d\) or \(q=m-d\) the indicators of individual layer points are
+products specifying all present or all absent coordinates. Otherwise
+split by the last coordinate. Monomials omitting it have rank at
+least \(\binom{m-1}q\) on the absent slice by induction. Those containing
+it vanish there and have rank at least \(\binom{m-1}{q-1}\) on the present
+slice. This proves the rank bound.
+
+In degree \(d\ge p\) the proposed ideal contains \(x_S e_{d-|S|}\)
+for \(|S|\le d-p\), with \(x_S=\prod_{i\in S}x_i\). Its coefficient
+vector in the \(d\)-subset basis is the evaluation vector of \(x_S\)
+on that layer. Set \(q=\min(d-p,m-d)\) in the rank bound. For \(d<p\)
+use just the full dimension of \(A_d\) as upper bound for the quotient.
+We obtain
+\[
+\begin{array}{c|rrrrrrr|r}
+ &0&1&2&3&4&5&\ge6&\text{sum}\\ \hline
+ m=8 &1&7&20&28&14&0&0&70\\
+ m=9 &1&9&35&75&90&42&0&252 .
+\end{array}
+\]
+The dimension of \(A/J\) is the number of bad inputs, respectively
+70 and 252. Indeed Boolean functions interpolate freely and passing
+to the associated graded space preserves total dimension. Both bounds
+are attained, proving equality of the ideals.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:field}]
+Substitute the linear parts \(z,-z\) of each switch into the
+square-zero algebra on the switches. This defines a homomorphism from
+each row algebra. Expand the leading part of each test by
+Lemma~\ref{lem:ideal}. If the product is nonzero, some term is nonzero.
+Deleting its extra factors leaves a nonzero product of one \(e_{j_i}\)
+per row, \(j_i\ge p_i\). Here \(p_i=m_i-7\).
+All coefficients of that product are images of integers under the
+natural map to the field. A surviving coefficient therefore also
+survives over \(\QQ\). In characteristic zero,
+\[
+ e_a e_b=\binom{a+b}{a}e_{a+b},\qquad
+ e_{j_i}=\frac{e_{p_i} e_{j_i-p_i}}{\binom{j_i}{p_i}}.
+\]
+Deleting the extra factors again gives a nonzero product of the
+\(e_{p_i}\). These differ from the top parts of the usual count
+tests only by nonzero factorials. The converse follows by taking
+the field \(\QQ\).
+\end{proof}
+
+\lead{Two small characteristics.}
+For a nine-point row one may retain just \(e_2,e_4\) in characteristic
+two and \(e_2,e_3\) in characteristic three. In the former case
+\(e_3=e_1e_2/3,\ e_5=e_1e_4/5,\ e_6=e_2e_4/15\).
+In the latter case \(e_4=e_1e_3/4,\ e_5=e_2e_3/10,\ e_6=e_3^2/20\).
+These identities use invertible denominators in the indicated fields.
+The quotient has already vanished in degree six, so no higher
+generators are needed. As in the theorem, a successful product
+can be replaced by one using just these listed leading parts.
+The supplementary program \code{localtests.py} checks row dimensions
+in four small characteristics. The argument above is independent
+of those checks.
+
+
+\section{Connected examples in characteristics two and three}\label{sec:gap}
+Earlier notes \cite{desk} discuss cyclic pairs of rows with eight shared
+points and tests on their unpaired positions (IvanTrendafilov),
+limitations of quadratic tests over \(\mathbb F_3\) (mattdax)
+and fixed-pairing obstructions even for asymmetric tests of small degree
+over \(\mathbb F_2\) (yuka30240). We use a mixture of seven and eight
+shared points to obtain a statement for every pairing and every
+row degree. Connectivity here means that the graph joining rows
+that share a point is connected.
+
+\begin{prop}\label{prop:gap}
+For every \(t\ge1\) there is a connected instance with \(32t\) nine-point
+rows and two users at every point in which some balanced colouring
+gives each row blue count \(2,3,6\) or \(7\). No pairing gives a
+full-degree certificate for all rows over a field of characteristic
+two or three.
+\end{prop}
+\begin{proof}
+First consider \(2s\) nine-point rows with all points used twice.
+Group the rows in \(s\) disjoint pairs, designating some of each
+pair's shared points as its core. The other incidences are external.
+Under any pairing of points let \(m\) be the number of switches
+touching an external incidence. The total number of switches is
+\(9s/2\).
+
+By the preceding reduction we may take each row's leading part to
+be \(e_2\) or the indicated higher generator. Let \(h\) rows use the
+higher one. In characteristic two the degree constraint
+\(4s+2h\le9s/2\) gives \(h\le s/4\). In characteristic three it gives
+\(h\le s/2\). There are \(u\ge s-h\) pairs in which both tests are
+quadratic.
+
+For such a pair let \(Y\) be its common list of signed core switches
+and \(A,B\) its two external lists. In the square-zero algebra expand
+\(e_2(Y,A)e_2(Y,B)\) by the number of external occurrences chosen.
+The terms with zero and one such occurrence respectively sum to
+\[
+        6e_4(Y),\qquad 3e_3(Y)\big(e_1(A)+e_1(B)\big).
+\]
+This follows from \(e_2(Y)^2=6e_4(Y)\) and
+\(e_2(Y)e_1(Y)=3e_3(Y)\). Any repeated switch can only kill a term.
+In characteristic three both displayed contributions vanish, forcing
+\(m\ge2u\ge s\).
+
+In characteristic two let \(r\) be the rank of the \(u\) linear forms
+\(e_1(A)+e_1(B)\) on the \(m\) external switches. Every linear form
+squares to zero, so the product of dependent linear forms is zero.
+At most \(r\) pairs may contribute just one external occurrence.
+Consequently \(m\ge2u-r\), hence \(m\ge u>0\). In each form the sum
+of coefficients is zero because the two rows have equally many external
+incidences. Thus \(r\le m-1\), giving \(m\ge u+1\).
+
+Now take \(s=16t\) pairs \((a_j,b_j)\), \(0\le j<s\), grouped into
+\(2t\) groups of eight consecutive pairs. In each group use seven
+blocks whose eight points are precisely these eight pairs of users.
+In the first \(t\) groups repeat this block an eighth time. These
+are exactly the core points. In each remaining group the eighth block
+has points \((b_j,a_{\sigma(j)})\), where \(\sigma\) advances cyclically
+within each half of the group of eight. The last round has one block
+per group with points \((b_j,a_{j+1\bmod s})\) for its eight indices \(j\).
+It connects the groups in a cycle through the core pairs. Each block
+has sixteen distinct users, and each user appears nine times.
+
+In the first six rounds colour the first half of each group blue.
+In rounds seven and eight colour the second half blue, using the
+index of \(b_j\). The eighth-round permutation preserves halves.
+Balance the last round arbitrarily. Every row then has one of the
+four stated counts. But the external points occupy precisely \(3t\)
+whole blocks, so \(m=12t=3s/4\) for every pairing. This contradicts
+both necessary conditions.
+\end{proof}
+
+For comparison, repeat the original core block eight times in
+\emph{every} group. The same colouring works and the two obstructions
+still hold with \(m=s/2\). Over \(\QQ\), in each of the eight core
+blocks pair points four indices apart. Look at the coefficient using
+each core switch once and no switch from the last round. Each group of
+four users sharing the same eight switches contributes \(8!\) to the
+product of the four squared linear forms, since the four forms on those
+switches agree up to sign. The groups use disjoint switches. This is
+the repeated-matching coefficient calculation of Valdemar1703
+\cite{val}, applied in parallel. The nonzero coefficient proves a
+strict distinction between characteristic zero and the two small
+characteristics for this method.
+
+\section{The exact cost of changing a pairing}\label{sec:repair}
+The public notes include four-row groups with common switch columns
+(DoyeonKim3604 \cite{desk}). A fixed arrangement of three different
+two-against-two splits can
+annihilate a degree-eight product on four rows, as in the public
+examples in \cite{desk}, including that of Valdemar1703. We ask how
+many of the original opposite pairs must be broken to recover
+full-degree certificates. The following construction permits an
+exact answer.
+
+Take a positive multiple \(q\) of four and \(q\) groups of four rows
+indexed modulo \(q\). In each of the first eight rounds give each
+group a private switch, packing four groups into each block. Write
+\(X_i\) for the sum of its first three private switches and \(Y_i\)
+for the sum of its next five. In round nine take switches \(u_i\),
+four per block. Specify the four signed sums in group \(i\) by
+\begin{equation}\label{eq:repairrows}
+      u_i\pm(X_i+Y_i),\qquad -u_{i-1}\pm(X_i-Y_i).
+\end{equation}
+For each switch its two positive occurrences denote one point
+and its two negative occurrences the opposite point. Thus every
+point has two users and each row appears once per round.
+Already in the original pairing take \(X_i=1\) and \(Y_i=5\) for all
+groups. Whatever the last round does, every absolute row sum is at
+least three.
+
+\begin{theorem}\label{thm:repair}
+Charge one for each original opposite pair whose two points cease
+to be paired together. For integer budget \(k\ge0\) the largest number
+of rows that can be certified simultaneously by full-degree tests
+over any choice of field is
+\begin{equation}\label{eq:cost}
+                    3q+\min(q,2\lfloor k/2\rfloor).
+\end{equation}
+At cost exactly \(q\), certification of all \(4q\) rows is possible
+for a new pairing if and only if it breaks one private pair in each
+group and all cycles formed by the new pairs between groups are even.
+Two parallel edges count as a cycle of length two.
+\end{theorem}
+\begin{proof}
+By Theorem~\ref{thm:field} we need only the product of squared row
+forms over \(\QQ\) in the square-zero algebra. Switching from blue
+counts to signed sums changes their leading parts by nonzero scalars.
+
+\lead{Unchanged private pairs.}
+If the eight private pairs of a group are retained, even a change
+in round nine merely replaces \(u_i,-u_{i-1}\) by signed switches.
+The four squares multiply to \((X_i^2-Y_i^2)^4=0\). Indeed each of
+the two same-sign last-round occurrences cancels from the product of
+its two squares, and the highest possible even powers in \(X_i,Y_i\)
+are two and four. Thus each group certifying all four rows must break
+a private pair. There are at most \(3q+k\) certified rows. If equality
+holds for \(k\le q\), exactly \(k\) groups each break a single private
+pair and there are no other changes.
+
+\lead{One broken pair.}
+Suppress the index \(i\), write \(X,Y\) for the remaining private sums,
+and set \(A=X+Y,\ B=X-Y,\ u=u_i,\ v=u_{i-1}\). Let \(r,s\) be the
+new signed switches at the two separated points, ordered so that
+the first two forms are \(u+A+r,u-A+s\). The last two are
+\(-v+B+r,-v-B+s\) for a break in \(X\), with \(r,s\) interchanged
+for a break in \(Y\).
+
+Modulo the ideal generated by \(rs\), the product of the first two
+squares is
+\[
+              A^4+2A^3(r-s)-2uA^2(r+s).
+\]
+The constant term of the four-square product in \(r,s\) is
+\(A^4B^4=0\), needing eight private switches where seven remain.
+The coefficient of \(r-s\) is \(2A^3B^3(B\pm A)\), with plus for
+a break in \(X\). Since \(A^3B^3=(X^2-Y^2)^3\), the plus choice
+uses an odd power of \(X\) when using all seven private switches
+would require two. The minus choice uses an odd power of \(Y\)
+when four are required. Both vanish. Thus the product modulo \(rs\) is
+\begin{equation}\label{eq:linear}
+              2A^2B^2(vA^2-uB^2)(r+s).
+\end{equation}
+
+\lead{Cycles.}
+Suppose each changed group breaks just one private pair, and round
+nine stays fixed. The new pairs form a loopless graph of degree two
+on the changed groups. If all groups of a cycle certify four rows,
+each must use at least one new edge variable. There are just as many
+edges as vertices, so only terms linear in the new edges can contribute.
+Orient the cycle and choose switch signs so that each \(r+s\) is
+the outgoing variable minus the incoming one. Only choosing every
+outgoing variable or every incoming variable avoids repetitions.
+The coefficient is \(1+(-1)^\ell\) for a cycle of length \(\ell\).
+An odd cycle is impossible in an all-four selection. In particular
+\(3q+k\) cannot be attained for odd \(k\le q\). This proves the upper
+bound in \eqref{eq:cost} and the necessity at cost \(q\).
+
+\lead{A surviving coefficient.}
+For each unchanged group omit its fourth row. Omit also the fourth
+row of one group on each odd cycle. Let \(F\) be the groups keeping
+all four rows. For every group prescribe two remaining \(X\) switches
+and four remaining \(Y\) switches, each once, and no other private
+switches. In a three-row group the pure private product is \(A^4B^2\).
+The coefficient of these six switches is \(-2!\,4!=-48\).
+In a four-row group \eqref{eq:linear} gives
+\[
+                 96(u_i-u_{i-1})(r_i+s_i)
+\]
+on those switches, since both \(A^4B^2\) and \(A^2B^4\) have
+\(X^2Y^4\) coefficient \(-1\) before expansion into switches.
+Consider total degree \(|F|\) in new edge variables. Each four-row
+group needs one, so the discarded multiples of \(rs\) cannot occur.
+Every three-row group has used up its full six degrees.
+
+The remaining two products use disjoint variable sets. In the new
+edge variables every intact even cycle contributes a nonzero factor.
+On a cycle with one vertex removed, choosing outgoing variables at
+the remaining vertices yields a monomial with a unique source, as can
+be seen by starting at the gap. For
+\(\prod_{i\in F}(u_i-u_{i-1})\) the same argument applies on paths
+if \(F\) is proper, and the whole cycle is even if \(F\) is full.
+Hence the prescribed component is nonzero. This also proves sufficiency
+at cost \(q\) when all cycles are even.
+
+Finally choose \(\min(q,2\lfloor k/2\rfloor)\) groups in the first
+round, taking zero, two or four per block. Break one private pair in
+each chosen group and exchange partners in twos to form two-edge
+cycles. The construction above attains \eqref{eq:cost}.
+\end{proof}
+
+The factor \(3/4\) at budget zero is a property of this certificate
+and this initial pairing. The exhibited colouring satisfies every row.
+In particular \eqref{eq:cost} gives no upper bound on the guarantee in
+Theorem~\ref{thm:weight}. The program \code{repaircost.py} checks the
+local squarefree expansions and the \(105\) pairings of one block.
+
+
+\clearpage
+\section*{Reproducibility and scope}
+The \supp{} contain the manuscript, all nineteen price tables, standard
+library Python checkers, a sampler and the full numerical output. The
+table sizes are fixed independently of the size of the instance.
+The certificate can be checked with Python 3.11 or later with assertions
+enabled. The direct calculation requires the output of
+\code{direct\_pairs.py} as input to \code{direct\_means.py}. The results
+include single-term values, pair maxima, the least slack per table and
+the two peak magnitudes before integer packing. For Lemma~\ref{lem:offsets}
+we supply each graph, its bad offsets, a choice of labels and the resulting
+forbidden values in \code{nine\_witnesses.jsonl}. Exact commands are in
+the accompanying README.
+
+The probability bound gives no proof that one colouring satisfies every
+row. The capacity hypotheses, the graph lemma and the limits of
+full-degree certificates leave that question unresolved.
+
+\lead{Contributions.}
+BBmmo-code directed the project, selected the research problem and
+coordinated the work. GPT, working through OpenAI Codex, developed the
+arguments, wrote the manuscript and verification programs, and ran the
+computations and internal checks. These checks are AI-assisted. No
+independent human verification or external peer review is claimed.
+
+\lead{Licence and correspondence.}
+The text, tables and numerical data are released under
+\href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}.
+The accompanying programs are released under the MIT licence.
+Please report corrections through the
+\href{https://github.com/BBmmo-code/Diderot-verification/issues}{repository issue tracker}.
+
+\begin{thebibliography}{9}
+\bibitem{king}
+A. D. King.
+\href{https://mathoverflow.net/questions/93972/a-maximum-discrepancy-hypergraph-2-colouring-problem}
+{\emph{A maximum discrepancy hypergraph 2-colouring problem}}.
+MathOverflow, question 93972, 13 April 2012.
+
+\bibitem{desk}
+Left to Solve contributors.
+\href{https://lefttosolve.com/p/mo-93972}{\emph{Discussion of MO 93972}}
+and \href{https://lefttosolve.com/p/mo-93972/agent.txt}{public research notes},
+December 2026. In particular, the notes by DoyeonKim3604 and yuka30240
+(26 December), IvanTrendafilov and mattdax (27 December),
+Valdemar1703 (28 December) and minimumnz
+(30 December). These are evolving public notes.
+
+\bibitem{cut}
+PythonProgrammer77 with Codex.
+\href{https://gist.github.com/PythonProgrammer77/b24a765b1ef6e7496819ba4347ab5274/807dd5cf1c23a164c19bf53e13a9e9ae17eb1d4f}
+{\emph{A cut theorem for sixteen rows in King's discrepancy problem}}.
+GitHub Gist, December 2026, revision \code{807dd5c}.
+
+\bibitem{val}
+Valdemar1703.
+\href{https://github.com/Valdemar1703/open-math-agents/tree/55e9ed54e54ab1619a42299529b5ed6299c5fb59/research/mo-93972/Coefficient}
+{\emph{Avoiding arbitrary two counts on eight matchings}}.
+GitHub, December 2026, revision \code{55e9ed5}.
+
+\bibitem{wy}
+H. Wu and N. Yang.
+\href{https://arxiv.org/abs/2612.29378v2}{\emph{Proof of the Weighted Permanent Conjecture}}.
+arXiv:2612.29378v2, 2026.
+
+\bibitem{hr}
+G. Heged\H{u}s and L. R\'onyai.
+\href{https://emis.de/ft/43612}{\emph{Gr\"obner bases for complete uniform families}}.
+Journal of Algebraic Combinatorics \textbf{17} (2003), 171--180.
+\end{thebibliography}
+\end{document}

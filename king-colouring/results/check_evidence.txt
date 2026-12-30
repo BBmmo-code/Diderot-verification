@@ -1,0 +1,2 @@
+1075 graph records checked. Every one of the 33716 listed bad offsets fails all 65536 sign assignments.
+All 29 pairs of aggregate bounds, 909 singles, 19 minima and 73 sample comparisons checked.

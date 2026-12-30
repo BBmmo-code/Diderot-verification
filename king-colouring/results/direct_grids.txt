@@ -1,0 +1,39 @@
+table 0 minimum slack in price units 34069/576
+b 497420
+table 1 minimum slack in price units 42868/729
+c 817190
+table 2 minimum slack in price units 646303/122880
+(1, 1, 1, 1, 1, 4) 966966
+table 3 minimum slack in price units 5213/1024
+(1, 1, 1, 1, 5) 630630
+table 4 minimum slack in price units 479/90
+(1, 1, 1, 2, 4) 966966
+table 5 minimum slack in price units 445/81
+(1, 1, 1, 6) 801240
+table 6 minimum slack in price units 1253411/234375
+(1, 1, 2, 5) 630630
+table 7 minimum slack in price units 267631/49152
+(1, 1, 3, 4) 966966
+table 8 minimum slack in price units 3814547/703125
+(1, 1, 7) 726000
+table 9 minimum slack in price units 383/72
+(1, 2, 2, 4) 966966
+table 10 minimum slack in price units 191/36
+(1, 2, 6) 801240
+table 11 minimum slack in price units 3200927/589824
+(1, 3, 5) 432180
+table 12 minimum slack in price units 62129/12288
+(1, 4, 4) 771848
+table 13 minimum slack in price units 47/9
+(1, 8) 33759
+table 14 minimum slack in price units 407833/73728
+(2, 2, 5) 321930
+table 15 minimum slack in price units 2990149/589824
+(2, 3, 4) 628866
+table 16 minimum slack in price units 3105793/589824
+(2, 7) 68904
+table 17 minimum slack in price units 3831758/703125
+(3, 6) 103194
+table 18 minimum slack in price units 65241551/12582912
+(4, 5) 123480
+Independent integer check: 11256375 inequalities

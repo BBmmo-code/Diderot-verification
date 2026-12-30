@@ -1,0 +1,36 @@
+111111111 Walsh ceiling in 1e-7 units 2417385
+11111112 Walsh ceiling in 1e-7 units 2428895
+1111113 Walsh ceiling in 1e-7 units 2471355
+1111122 Walsh ceiling in 1e-7 units 2439889
+111114 Walsh ceiling in 1e-7 units 2436442
+111123 Walsh ceiling in 1e-7 units 2478395
+11115 Walsh ceiling in 1e-7 units 2464583
+111222 Walsh ceiling in 1e-7 units 2448315
+11124 Walsh ceiling in 1e-7 units 2460300
+11133 Walsh ceiling in 1e-7 units 2499096
+1116 Walsh ceiling in 1e-7 units 2498853
+11223 Walsh ceiling in 1e-7 units 2479921
+1125 Walsh ceiling in 1e-7 units 2488116
+1134 Walsh ceiling in 1e-7 units 2493212
+117 Walsh ceiling in 1e-7 units 2499507
+12222 Walsh ceiling in 1e-7 units 2454987
+1224 Walsh ceiling in 1e-7 units 2475646
+1233 Walsh ceiling in 1e-7 units 2499096
+126 Walsh ceiling in 1e-7 units 2497042
+135 Walsh ceiling in 1e-7 units 2468158
+144 Walsh ceiling in 1e-7 units 2426626
+18 Walsh ceiling in 1e-7 units 2455792
+2223 Walsh ceiling in 1e-7 units 2479921
+225 Walsh ceiling in 1e-7 units 2499883
+234 Walsh ceiling in 1e-7 units 2471287
+27 Walsh ceiling in 1e-7 units 2478517
+333 Walsh ceiling in 1e-7 units 2489558
+36 Walsh ceiling in 1e-7 units 2413503
+45 Walsh ceiling in 1e-7 units 2436420
+29 bounds agree within 5e-10.
+Direct calculation for (2, 2, 5)
+Singles 1097846185097796973/5470617600
+Pairs 158831550067444675/3221225472
+Combined 22406599777268953687507/89630598758400000000000
+Finer bound 8019634430686556013210165148831/32080040865685517107200000000000
+Trial bound 8020010216421379276800000000000/375785734823263589834851169

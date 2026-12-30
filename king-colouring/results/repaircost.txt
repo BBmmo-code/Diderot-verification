@@ -1,0 +1,3 @@
+changed type 1 four-row terms 48 linear in r 14
+changed type 2 four-row terms 50 linear in r 14
+changed and usable groups {(0, 0): 1, (2, 2): 12, (3, 2): 32, (4, 4): 60}

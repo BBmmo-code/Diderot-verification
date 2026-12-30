@@ -1,0 +1,2 @@
+1013 block types with complement and all interval lengths checked
+126 weighted instances checked
